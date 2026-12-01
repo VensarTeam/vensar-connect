@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, useReducedMotion } from 'motion/react'
 import { AuthApiError, SESSION_EXPIRED_EVENT, currentUser, heartbeat, resendLoginCode, signOut, startLogin, verifyLogin, type AuthenticatedUser, type LoginChallenge } from './auth'
-import { LoginRoutes } from './login/LoginRoutes'
-import type { LoginStep } from './login/LoginScreen'
+import { LoginScreen } from './login/LoginScreen'
+import type { LoginStep } from './login/types'
 import { backdropSlides } from './login/backdropSlides'
 import { ProjectsPage } from './ProjectsPage'
 import { ControlPanel } from './ControlPanel'
+import './AppTransitions.css'
 
 type Step = LoginStep | 'dashboard' | 'control'
 
@@ -136,7 +137,7 @@ function App() {
 
   useEffect(() => {
     if (step !== 'success') return
-    const timer = window.setTimeout(() => setStep('dashboard'), reduceMotion ? 0 : 650)
+    const timer = window.setTimeout(() => setStep('dashboard'), reduceMotion ? 0 : 750)
     return () => window.clearTimeout(timer)
   }, [step, reduceMotion])
 
@@ -274,31 +275,33 @@ function App() {
 
   return (
     <>
-    {sessionWarning && <p className="session-connection-notice" role="status">{sessionWarning}</p>}
-    <AnimatePresence mode="wait" initial={false}>
-      {step === 'dashboard' ? (
-        <ProjectsPage key="projects" userName={userName} userRole={userRole} onOpenControlPanel={() => setStep('control')} onSignOut={handleSignOut} reduceMotion={Boolean(reduceMotion)} />
-      ) : step === 'control' ? (
-        userRole === 'admin' || userRole === 'developer'
-          ? <ControlPanel key="control" userName={userName} role={userRole} onBack={() => setStep('dashboard')} onSignOut={handleSignOut} />
-          : <ProjectsPage key="projects" userName={userName} userRole={userRole} onOpenControlPanel={() => setStep('control')} onSignOut={handleSignOut} reduceMotion={Boolean(reduceMotion)} />
-      ) : (
-        <LoginRoutes
-          key="sign-in"
-          step={step}
-          mobile={mobile} setMobile={setMobile}
-          password={password} setPassword={setPassword}
-          showPassword={showPassword} setShowPassword={setShowPassword}
-          code={code} setCode={setCode}
-          challenge={challenge} resendSeconds={resendSeconds} otpSeconds={otpSeconds}
-          busy={busy} error={error} setError={setError}
-          activeBackdrop={activeBackdrop} setActiveBackdrop={setActiveBackdrop}
-          reduceMotion={Boolean(reduceMotion)}
-          onCredentials={handleCredentials} onVerify={handleVerify}
-          onResend={handleResend} onBack={returnToCredentials}
-        />
-      )}
-    </AnimatePresence>
+      {sessionWarning && <p className="session-connection-notice" role="status">{sessionWarning}</p>}
+      <div className="app-stage">
+        <AnimatePresence mode="sync" initial={false}>
+          {step === 'dashboard' ? (
+            <ProjectsPage key="projects" userName={userName} userRole={userRole} onOpenControlPanel={() => setStep('control')} onSignOut={handleSignOut} reduceMotion={Boolean(reduceMotion)} />
+          ) : step === 'control' ? (
+            userRole === 'admin' || userRole === 'developer'
+              ? <ControlPanel key="control" userName={userName} role={userRole} onBack={() => setStep('dashboard')} onSignOut={handleSignOut} />
+              : <ProjectsPage key="projects" userName={userName} userRole={userRole} onOpenControlPanel={() => setStep('control')} onSignOut={handleSignOut} reduceMotion={Boolean(reduceMotion)} />
+          ) : (
+            <LoginScreen
+              key="sign-in"
+              step={step}
+              mobile={mobile} setMobile={setMobile}
+              password={password} setPassword={setPassword}
+              showPassword={showPassword} setShowPassword={setShowPassword}
+              code={code} setCode={setCode}
+              challenge={challenge} resendSeconds={resendSeconds} otpSeconds={otpSeconds}
+              busy={busy} error={error} setError={setError}
+              activeBackdrop={activeBackdrop} setActiveBackdrop={setActiveBackdrop}
+              reduceMotion={Boolean(reduceMotion)}
+              onCredentials={handleCredentials} onVerify={handleVerify}
+              onResend={handleResend} onBack={returnToCredentials}
+            />
+          )}
+        </AnimatePresence>
+      </div>
     </>
   )
 }

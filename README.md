@@ -11,17 +11,9 @@ npm install
 npm run dev
 ```
 
-## Login screen options
+## Login screen
 
-The login designs have separate routes and share the same sign in and OTP behavior:
-
-| Route | Screen |
-| --- | --- |
-| `/` and `/login` | Current login design (`src/login/LoginClassic.tsx`) |
-| `/login/option-b` | Alternate login design (`src/login/LoginOptionB.tsx`) |
-| `/login/option-c` | Centered logo and compact image-card design (`src/login/LoginOptionC.tsx`) |
-
-To make another design the default, change the `/` and `/login` entries in `src/login/LoginRoutes.tsx` to `LoginOptionB` or `LoginOptionC`. New designs can be added as another screen component and an entry in that route map. Option C has its own screen markup; all designs use the login state and API handlers in `src/App.tsx`.
+The app uses one login screen (`src/login/LoginScreen.tsx`) for sign in and OTP verification. Its state and API handlers live in `src/App.tsx`. The login and dashboard share the headline in `src/Tagline.tsx`.
 
 ## Authentication integration
 

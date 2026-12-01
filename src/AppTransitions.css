@@ -1,0 +1,10 @@
+.app-stage {
+  display: grid;
+  min-height: 100svh;
+  overflow: clip;
+}
+
+.app-stage > * { grid-area: 1 / 1; min-width: 0; }
+.app-stage > .login-page { z-index: 2; }
+.app-stage > .projects-page,
+.app-stage > .control-page { position: relative; z-index: 1; }

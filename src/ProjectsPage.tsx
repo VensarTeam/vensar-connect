@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   BriefcaseBusiness,
   ChevronDown,
+  Clock3,
   Factory,
   HardDrive,
   LogOut,
@@ -12,6 +13,7 @@ import {
   Search,
   Sun,
   TrainFront,
+  Truck,
   Waves,
   X,
   Zap,
@@ -22,8 +24,10 @@ import vensarMark from './assets/vensar-mark.png'
 import irritrackLogo from './assets/irritrack-logo.webp'
 import railgridLogo from './assets/railgrid-logo.png'
 import powertrackLogo from './assets/powertrack-logo-railgrid-style.png'
-import vDriveLogo from './assets/v-drive-logo-railgrid-style.png'
+import fleetOnLogo from './assets/fleeton-logo-transparent.png'
+import vDriveBrandArt from './assets/vdrive-by-vensar-splash11.png'
 import { ConnectionSymbol } from './ConnectionSymbol'
+import { Tagline } from './Tagline'
 import { availableProjects, type AvailableProject } from './auth'
 import './ProjectsPage.css'
 
@@ -37,7 +41,7 @@ const connectionNodes = [
 ]
 
 type ProjectService = {
-  launchStatus?: AvailableProject['launch_status']
+  launchStatus?: AvailableProject['launch_status'] | 'in_progress'
   name: string
   key: string
   category: string
@@ -64,10 +68,13 @@ const services: ProjectService[] = [
   { name: 'IrriTrack', key: 'irritrack', category: 'WATER & IRRIGATION', description: 'Water and irrigation projects.', url: projectUrl(import.meta.env.VITE_IRRITRACK_URL), tone: 'water', icon: Waves },
   { name: 'RailGrid', key: 'railgrid', category: 'RAILWAYS', description: 'Rail and metro workspaces.', keywords: 'Vande Bharat train railway', url: projectUrl(import.meta.env.VITE_RAILGRID_URL), tone: 'rail', icon: TrainFront },
   { name: 'Solar Energy', key: 'solar-energy', category: 'RENEWABLE ENERGY', description: 'Solar energy projects.', url: projectUrl(import.meta.env.VITE_SOLAR_ENERGY_URL), tone: 'solar', icon: Sun },
-  { name: 'V Drive', key: 'v-drive', category: 'SHARED WORKSPACE', description: 'A connected place for your work.', url: projectUrl(import.meta.env.VITE_V_DRIVE_URL), tone: 'violet', icon: HardDrive },
+  { name: 'V Drive', key: 'v-drive', category: 'SHARED WORKSPACE', description: 'Cloud storage for your work.', url: projectUrl(import.meta.env.VITE_V_DRIVE_URL), tone: 'violet', icon: HardDrive },
   { name: 'PowerTrack', key: 'powertrack', category: 'POWER & ENERGY', description: 'Power and energy projects.', url: projectUrl(import.meta.env.VITE_POWERTRACK_URL), tone: 'power', icon: Zap },
   { name: 'CETP Pali', key: 'cetp-pali', category: 'TREATMENT', description: 'The Pali treatment project.', url: projectUrl(import.meta.env.VITE_CETP_PALI_URL), tone: 'copper', icon: Factory },
+  { name: 'FleetOn', key: 'fleet-on', category: 'FLEET MANAGEMENT', description: 'Vehicle assets management.', launchStatus: 'in_progress', tone: 'fleet', icon: Truck },
 ]
+
+const fleetOnService = services.find((service) => service.key === 'fleet-on')!
 
 type ActiveDialog = { type: 'signOut' } | { type: 'project'; service: ProjectService }
 
@@ -81,8 +88,14 @@ function ProjectWordmark({ service }: { service: ProjectService }) {
   if (service.key === 'powertrack') {
     return <span className="projects-wordmark projects-wordmark-powertrack"><img src={powertrackLogo} alt="PowerTrack" /></span>
   }
+  if (service.key === 'fleet-on') {
+    return <span className="projects-wordmark projects-wordmark-fleet"><img src={fleetOnLogo} alt="FleetOn" /></span>
+  }
   if (service.key === 'v-drive') {
-    return <span className="projects-wordmark projects-wordmark-vdrive"><img src={vDriveLogo} alt="V Drive" /></span>
+    return <span className="projects-wordmark projects-wordmark-vdrive" aria-label="V Drive"><span className="projects-wordmark-vdrive-icon" aria-hidden="true"><img src={vDriveBrandArt} alt="" /></span><span aria-hidden="true">DRIVE</span></span>
+  }
+  if (service.key === 'solar-energy') {
+    return <span className="projects-wordmark projects-wordmark-text projects-wordmark-solar" aria-label="Solar Energy">SOLAR<span aria-hidden="true">ENERGY</span></span>
   }
   if (service.logoUrl) return <ExternalProjectWordmark service={service} />
   return <ProjectTextWordmark name={service.name} />
@@ -128,22 +141,26 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
   const returnFocusRef = useRef<HTMLElement | null>(null)
   const firstName = userName?.split(/\s+/)[0] || null
   const normalizedQuery = query.trim().toLowerCase()
-  const visibleServices = Array.from(directory.values()).map((project) => {
+  const visibleServices = Array.from(directory.values()).map((project): ProjectService => {
     const existing = services.find((service) => service.key === project.project_key)
+    const inProgress = project.project_key === 'fleet-on'
     return {
       ...(existing || {
         key: project.project_key, tone: 'custom', icon: BriefcaseBusiness,
         keywords: '', name: project.project_name, category: 'WORKSPACE', description: 'Project workspace.',
       }),
       name: project.project_name,
-      launchStatus: project.launch_status,
+      launchStatus: inProgress ? 'in_progress' as const : project.launch_status,
       category: project.category?.toUpperCase() || existing?.category || 'WORKSPACE',
-      description: project.description || existing?.description || 'Project workspace.',
-      url: projectUrl(project.project_url || undefined),
+      description: (project.project_key === 'v-drive' && project.description === 'A connected place for your work.') ||
+        (inProgress && ['Fleet operations platform under development.', 'Vehicle and asset management platform.'].includes(project.description || ''))
+        ? existing?.description || 'Project workspace.'
+        : project.description || existing?.description || 'Project workspace.',
+      url: inProgress ? undefined : projectUrl(project.project_url || undefined),
       logoUrl: projectUrl(project.logo_url || undefined),
       backgroundImageUrl: projectUrl(project.background_image_url || undefined),
     }
-  })
+  }).concat(!directoryLoading && !directoryError && !directory.has('fleet-on') ? [fleetOnService] : [])
   const matchingServices = visibleServices
     .map((service, index) => ({ service, index }))
     .filter(({ service }) => !normalizedQuery || [service.name, service.category, service.description, service.keywords ?? '']
@@ -242,10 +259,10 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
   return (
     <motion.main
       className="projects-page"
-      initial={reduceMotion ? false : { opacity: 0, y: 32, scale: .985 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 18, scale: .995 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={reduceMotion ? undefined : { opacity: 0, y: 18, scale: .985 }}
-      transition={{ duration: reduceMotion ? 0 : .65, ease: [.22, 1, .36, 1] }}
+      exit={reduceMotion ? undefined : { opacity: 0, y: 12, scale: .99 }}
+      transition={{ duration: reduceMotion ? 0 : .6, ease: [.22, 1, .36, 1] }}
     >
       <div className="projects-layout" inert={activeDialog !== null}>
         <header className="projects-header">
@@ -283,7 +300,13 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
           </div>
         </header>
 
-        <section className="projects-hero" aria-labelledby="projects-heading">
+        <motion.section
+          className="projects-hero"
+          aria-labelledby="projects-heading"
+          initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : .55, delay: reduceMotion ? 0 : .08, ease: [.22, 1, .36, 1] }}
+        >
           <div className="projects-hero-photo" aria-hidden="true" />
           <div className="projects-hero-network" aria-hidden="true">
             <svg viewBox="0 0 220 220" focusable="false">
@@ -313,16 +336,21 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
             <span className="projects-network-core"><img src={vensarMark} alt="" /></span>
           </div>
           <div className="projects-hero-content">
-            <h1 id="projects-heading">Where Vensar’s work<br /><em>comes together.</em></h1>
+            <Tagline id="projects-heading" />
             <div className="projects-hero-brand" aria-label="Vensar Connect">
               <img src={vensarLogo} alt="Vensar" />
               <span className="projects-brand-product"><ConnectionSymbol /><strong>CONNECT</strong></span>
             </div>
           </div>
-        </section>
+        </motion.section>
 
         <section className="projects-services" aria-labelledby="services-heading">
-          <div className="projects-section-heading">
+          <motion.div
+            className="projects-section-heading"
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduceMotion ? 0 : .5, delay: reduceMotion ? 0 : .16, ease: [.22, 1, .36, 1] }}
+          >
             <div>
               <span className="projects-section-kicker">YOUR WORKSPACES</span>
               <h2 id="services-heading">Projects &amp; services</h2>
@@ -340,7 +368,7 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
               />
               {query && <button type="button" aria-label="Clear search" onClick={() => { setQuery(''); searchRef.current?.focus() }}><X size={15} aria-hidden="true" /></button>}
             </div>
-          </div>
+          </motion.div>
 
           <div className="projects-grid">
             {matchingServices.map(({ service, index }) => {
@@ -362,11 +390,11 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
                     <p>{service.description}</p>
                   </div>
                   <span className="projects-card-index">0{index + 1}</span>
-                  <span className="projects-card-open" aria-hidden="true">Explore <ArrowUpRight size={14} strokeWidth={1.9} /></span>
+                  <span className={`projects-card-open${service.launchStatus === 'in_progress' ? ' projects-card-open-progress' : ''}`} aria-hidden="true">{service.launchStatus === 'in_progress' ? <>In progress <Clock3 size={14} strokeWidth={1.9} /></> : <>Explore <ArrowUpRight size={14} strokeWidth={1.9} /></>}</span>
                   <button
                     className="projects-card-action"
                     type="button"
-                    aria-label={`Explore ${service.name}`}
+                    aria-label={service.launchStatus === 'in_progress' ? `View ${service.name} progress` : `Explore ${service.name}`}
                     aria-haspopup="dialog"
                     onClick={(event) => { returnFocusRef.current = event.currentTarget; setActiveDialog({ type: 'project', service }) }}
                   />
@@ -424,10 +452,12 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
                     </div>
                     <div className="projects-dialog-body">
                       <span className="projects-dialog-category">{activeDialog.service.category}</span>
-                      <h2 id="projects-dialog-title">Go live with {activeDialog.service.name}?</h2>
+                      <h2 id="projects-dialog-title">{activeDialog.service.launchStatus === 'in_progress' ? `${activeDialog.service.name} is in progress` : `Go live with ${activeDialog.service.name}?`}</h2>
                       <p id="projects-dialog-description">{activeDialog.service.description}</p>
                       {!activeDialog.service.url && <p id="project-launch-status" className="projects-dialog-note" role="status">{
-                        activeDialog.service.launchStatus === 'sso_not_configured'
+                        activeDialog.service.launchStatus === 'in_progress'
+                          ? 'The FleetOn website is under development. It will be available here when it is ready.'
+                          : activeDialog.service.launchStatus === 'sso_not_configured'
                           ? 'Single sign-on setup is incomplete for this workspace.'
                           : activeDialog.service.launchStatus === 'url_not_configured'
                             ? 'The website address has not been configured for this workspace.'
@@ -435,8 +465,8 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
                       }</p>}
                       {dialogError && <p className="projects-dialog-note" role="alert">{dialogError}</p>}
                       <div className="projects-dialog-actions">
-                        <button className="projects-dialog-secondary" type="button" onClick={closeDialog}>Not now</button>
-                        {activeDialog.service.url ? (
+                        <button className="projects-dialog-secondary" type="button" onClick={closeDialog}>{activeDialog.service.launchStatus === 'in_progress' ? 'Close' : 'Not now'}</button>
+                        {activeDialog.service.launchStatus === 'in_progress' ? null : activeDialog.service.url ? (
                           <button className="projects-dialog-primary" type="button" disabled={dialogBusy} onClick={() => goLive(activeDialog.service)}>{dialogBusy ? 'Opening…' : 'Go live'} <ArrowUpRight size={17} strokeWidth={1.9} /></button>
                         ) : (
                           <button className="projects-dialog-primary" type="button" disabled aria-describedby="project-launch-status">Go live <ArrowUpRight size={17} strokeWidth={1.9} /></button>

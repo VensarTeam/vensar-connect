@@ -37,7 +37,7 @@
 .projects-hero-brand img { display: block; width: 152px; height: auto; }
 .projects-brand-product { display: inline-flex; align-items: center; gap: 7px; padding-left: 12px; border-left: 1px solid #8199ac91; }
 .projects-brand-product .connection-symbol { width: 28px; height: 27px; }
-.projects-hero-brand strong { color: #34506b; font-size: 11px; font-weight: 760; letter-spacing: .17em; }
+.projects-hero-brand strong { color: #34506b; font-size: 15px; font-weight: 800; line-height: 1; letter-spacing: .14em; }
 .projects-hero h1 { grid-column: 1; grid-row: 1; max-width: 390px; margin: 0; color: #253b50; font-size: clamp(23px, 2vw, 29px); font-weight: 680; line-height: 1.15; letter-spacing: -.04em; text-align: left; }
 .projects-hero h1 em { color: #9d681f; font-style: normal; }
 .projects-hero-network { position: absolute; top: 50%; right: clamp(24px, 5vw, 84px); z-index: 0; width: 116px; height: 116px; transform: translateY(-50%); filter: drop-shadow(0 7px 12px #21435c1d); pointer-events: none; }
@@ -78,6 +78,7 @@
 .projects-card-solar .projects-card-media { background-position: 0% 82%; }
 .projects-card-violet .projects-card-media { background-position: 50% 82%; }
 .projects-card-power .projects-card-media { background-position: 100% 82%; }
+.projects-card-fleet .projects-card-media { background-image: url('./assets/login-mining-fleet.webp'); background-size: cover; background-position: center 58%; }
 .projects-card-custom { --service-accent: #55768a; --card-surface: #e9f0f2; --card-mid: #e9f0f2d9; }
 .projects-card-custom .projects-card-media { background-image: linear-gradient(130deg, #b3d0dc, #517890); background-size: cover; }
 .projects-wordmark-external { max-width: 190px; }
@@ -89,6 +90,7 @@
 .projects-card-solar { --service-accent: #20286b; --card-surface: #efebe5; --card-mid: #efebe5d9; }
 .projects-card-violet { --service-accent: #637b8a; --card-surface: #e9eaeb; --card-mid: #e9eaebd9; }
 .projects-card-power { --service-accent: #20286b; --card-surface: #e5ebed; --card-mid: #e5ebedd9; }
+.projects-card-fleet { --service-accent: #a84c26; --card-surface: #e8edf0; --card-mid: #e8edf0d9; }
 .projects-card-icon { position: absolute; top: 16px; left: 18px; z-index: 2; display: grid; place-items: center; width: 39px; height: 39px; border: 1px solid #ffffffab; border-radius: 12px; background: color-mix(in srgb, var(--card-surface) 58%, white); color: var(--service-accent); box-shadow: 0 5px 15px #10223612, inset 0 1px #fff; backdrop-filter: blur(12px); transition: transform .24s ease; }
 .projects-card:hover .projects-card-icon { transform: scale(1.06) rotate(-3deg); }
 .projects-card-copy { position: relative; z-index: 2; display: grid; grid-template-rows: 14px 34px auto; row-gap: 4px; min-width: 0; max-width: 58%; }
@@ -102,15 +104,20 @@
 .projects-wordmark-railgrid img { width: 166px; transform: translate(-8px, -7px); }
 .projects-wordmark-powertrack { align-items: flex-start; width: 196px; height: 30px; overflow: hidden; }
 .projects-wordmark-powertrack img { width: 200px; transform: translate(-4px, -16px); }
-.projects-wordmark-vdrive { align-items: flex-start; width: 150px; height: 30px; overflow: hidden; }
-.projects-wordmark-vdrive img { width: 165px; transform: translate(-11px, -13px); }
+.projects-wordmark-fleet { position: relative; display: block; width: 165px; height: 27px; overflow: hidden; }
+.projects-wordmark-fleet img { position: absolute; top: -33px; left: -10px; width: 190px; max-width: none; }
+.projects-wordmark-vdrive { gap: 5px; width: auto; height: 32px; color: #0b2a62; font-family: Georgia, 'Times New Roman', serif; font-size: 29px; font-weight: 700; letter-spacing: -.045em; line-height: 1; white-space: nowrap; }
+.projects-wordmark-vdrive-icon { position: relative; flex: none; display: block; width: 44px; height: 28px; overflow: hidden; }
+.projects-wordmark-vdrive-icon img { position: absolute; top: -23px; left: -13px; width: 145px; max-width: none; }
 .projects-wordmark-text { gap: 0; color: #263b4d; font-size: 22px; font-weight: 780; letter-spacing: -.065em; line-height: 1; white-space: nowrap; }
 .projects-wordmark-text > span { color: var(--service-accent); }
 .projects-card-solar .projects-wordmark-text,
-.projects-card-copper .projects-wordmark-text { color: #20286b; }
+.projects-card-copper .projects-wordmark-text { color: #20286b; font-family: Georgia, 'Times New Roman', serif; font-size: 25px; font-weight: 700; letter-spacing: -.055em; }
+.projects-wordmark-solar > span { margin-left: .22em; color: #2a9d46; }
 .projects-card-copy p { margin: 0; color: #687a86; font-size: 12px; line-height: 1.35; }
 .projects-card-index { position: absolute; top: 16px; right: 17px; z-index: 2; padding: 6px 8px; border: 1px solid #ffffffc4; border-radius: 9px; background: #ffffffc9; color: #29445a; font-size: 10px; font-weight: 760; box-shadow: 0 4px 12px #10223618; backdrop-filter: blur(12px); }
 .projects-card-open { position: absolute; right: 17px; bottom: 15px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 6px 8px; border: 1px solid #ffffffb8; border-radius: 8px; background: #ffffffe3; color: #34536a; box-shadow: 0 5px 14px #162e411d; font-size: 10px; font-weight: 740; backdrop-filter: blur(12px); transition: transform .25s ease, background .25s ease; }
+.projects-card-open-progress { border-color: #f0d4c4; background: #fff6efed; color: #9a4b2d; }
 .projects-card:hover .projects-card-open, .projects-card:focus-within .projects-card-open { transform: translateY(-2px); background: #fff; }
 .projects-card-action { position: absolute; inset: 0; z-index: 3; width: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
 .projects-card-action:focus-visible { outline: 3px solid #557d97; outline-offset: -5px; }
@@ -127,6 +134,7 @@
 .projects-dialog { position: relative; width: min(100%, 440px); overflow: hidden; border: 1px solid #ffffffdc; border-radius: 22px; background: #f8faf9; color: #293c4e; box-shadow: 0 28px 80px #10263855, 0 5px 18px #10263825, inset 0 1px #fff; }
 .projects-dialog-visual { position: relative; isolation: isolate; height: 153px; overflow: hidden; background: var(--card-surface); }
 .projects-dialog-visual .projects-card-media { filter: saturate(.85) contrast(1.01); background-size: 300% auto; }
+.projects-dialog-visual.projects-card-fleet .projects-card-media { background-size: cover; background-position: center 58%; }
 .projects-dialog-visual-wash { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--card-surface) 0%, var(--card-mid) 39%, #ffffff20 100%); }
 .projects-dialog-visual-kicker { position: absolute; top: 22px; left: 24px; z-index: 2; color: #5b7283; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
 .projects-dialog-visual-wordmark { position: absolute; bottom: 18px; left: 24px; z-index: 2; display: inline-flex; align-items: center; min-height: 43px; max-width: calc(100% - 48px); padding: 5px 12px; border: 1px solid #ffffffc9; border-radius: 11px; background: #ffffffe3; box-shadow: 0 7px 20px #17344b1b; backdrop-filter: blur(12px); }
@@ -136,8 +144,11 @@
 .projects-dialog-visual-wordmark .projects-wordmark-railgrid img { width: 195px; transform: translate(-9px, -8px); }
 .projects-dialog-visual-wordmark .projects-wordmark-powertrack { width: 225px; height: 33px; }
 .projects-dialog-visual-wordmark .projects-wordmark-powertrack img { width: 230px; transform: translate(-5px, -18px); }
-.projects-dialog-visual-wordmark .projects-wordmark-vdrive { width: 180px; height: 34px; }
-.projects-dialog-visual-wordmark .projects-wordmark-vdrive img { width: 200px; transform: translate(-13px, -16px); }
+.projects-dialog-visual-wordmark .projects-wordmark-fleet { width: 195px; height: 32px; }
+.projects-dialog-visual-wordmark .projects-wordmark-fleet img { top: -40px; left: -12px; width: 225px; }
+.projects-dialog-visual-wordmark .projects-wordmark-vdrive { height: 36px; font-size: 33px; }
+.projects-dialog-visual-wordmark .projects-wordmark-vdrive-icon { width: 50px; height: 32px; }
+.projects-dialog-visual-wordmark .projects-wordmark-vdrive-icon img { top: -26px; left: -15px; width: 164px; }
 .projects-dialog-visual-wordmark .projects-wordmark-text { font-size: 25px; }
 .projects-dialog-close { position: absolute; top: 17px; right: 18px; z-index: 4; display: grid; place-items: center; width: 33px; height: 33px; padding: 0; border: 1px solid #ffffffbf; border-radius: 10px; background: #ffffffe0; color: #4e6374; box-shadow: 0 3px 11px #17344b15; cursor: pointer; transition: background .2s, transform .2s; }
 .projects-dialog-close:hover { background: #fff; transform: scale(1.06); }
@@ -169,7 +180,7 @@
   .projects-hero-brand img { width: 118px; }
   .projects-brand-product { gap: 5px; padding-left: 9px; }
   .projects-brand-product .connection-symbol { width: 23px; height: 23px; }
-  .projects-hero-brand strong { font-size: 9px; }
+  .projects-hero-brand strong { font-size: 12px; }
   .projects-hero-network { right: 19px; width: 102px; height: 102px; }
   .projects-network-core { width: 45px; height: 45px; border-radius: 13px; }
   .projects-network-core img { width: 34px; height: 34px; }
@@ -182,7 +193,7 @@
   .projects-hero h1 { order: 2; align-self: stretch; max-width: none; font-size: clamp(23px, 6.3vw, 29px); text-align: left; }
   .projects-hero-brand { order: 1; gap: 10px; padding: 7px 12px; }
   .projects-hero-brand img { width: 120px; }
-  .projects-hero-brand strong { font-size: 9px; }
+  .projects-hero-brand strong { font-size: 12px; }
   .projects-hero-network { display: none; }
   .projects-services { padding-top: 19px; }
   .projects-section-heading { flex-direction: column; align-items: stretch; gap: 11px; }

@@ -1,14 +1,14 @@
 import { normalizeIndianMobile } from '../auth-client'
-import { type Dispatch, type FormEvent, type SetStateAction } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, LockKeyhole, Network, Route, ShieldCheck, Smartphone, TrainFront, Factory, Waves, Zap } from 'lucide-react'
 import vensarLogo from '../assets/vensar-logo.png'
+import vensarOffice from '../assets/vensar-office.webp'
 import { ConnectionSymbol } from '../ConnectionSymbol'
-import type { LoginChallenge } from '../auth'
+import { Tagline } from '../Tagline'
 import { backdropSlides } from './backdropSlides'
+import type { LoginScreenProps } from './types'
 import '../App.css'
-
-export type LoginStep = 'credentials' | 'otp' | 'success'
+import './LoginScreen.css'
 
 function countdownLabel(seconds: number): string {
   const minutes = Math.floor(seconds / 60)
@@ -16,96 +16,48 @@ function countdownLabel(seconds: number): string {
   return String(minutes).padStart(2, '0') + ':' + String(remainder).padStart(2, '0')
 }
 
-export type LoginScreenProps = {
-  step: LoginStep
-  mobile: string
-  setMobile: Dispatch<SetStateAction<string>>
-  password: string
-  setPassword: Dispatch<SetStateAction<string>>
-  showPassword: boolean
-  setShowPassword: Dispatch<SetStateAction<boolean>>
-  code: string
-  setCode: Dispatch<SetStateAction<string>>
-  challenge: LoginChallenge | null
-  resendSeconds: number
-  otpSeconds: number
-  busy: boolean
-  error: string
-  setError: Dispatch<SetStateAction<string>>
-  activeBackdrop: number
-  setActiveBackdrop: Dispatch<SetStateAction<number>>
-  reduceMotion: boolean
-  onCredentials: (event: FormEvent<HTMLFormElement>) => Promise<void>
-  onVerify: (event: FormEvent<HTMLFormElement>) => Promise<void>
-  onResend: () => Promise<void>
-  onBack: () => void
-}
-
 export function LoginScreen({
-  variant = 'classic',
   step, mobile, setMobile, password, setPassword, showPassword, setShowPassword,
   code, setCode, challenge, resendSeconds, otpSeconds, busy, error, setError,
   activeBackdrop, setActiveBackdrop, reduceMotion,
   onCredentials: handleCredentials, onVerify: handleVerify,
   onResend: handleResend, onBack: returnToCredentials,
-}: LoginScreenProps & { variant?: 'classic' | 'option-b' | 'option-c' }) {
-  const isOptionC = variant === 'option-c'
+}: LoginScreenProps) {
   const entrance = {
     initial: { opacity: 0, y: reduceMotion ? 0 : 16 },
     animate: { opacity: 1, y: 0 },
     exit: { opacity: 0, y: reduceMotion ? 0 : -12 },
     transition: { duration: reduceMotion ? 0 : 0.35 },
   }
-
-  const backdrop = (
-    <div className="login-backdrop" aria-hidden="true">
-      <AnimatePresence initial={false}>
-        <motion.div
-          key={backdropSlides[activeBackdrop].image}
-          className="login-backdrop-slide"
-          style={{ backgroundImage: `url(${backdropSlides[activeBackdrop].image})` }}
-          initial={reduceMotion ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={reduceMotion ? undefined : { opacity: 0 }}
-          transition={{ duration: reduceMotion ? 0 : 1.4, ease: 'easeInOut' }}
-        />
-      </AnimatePresence>
-      <span className="login-backdrop-wash" />
-    </div>
-  )
+  const previewSlide = backdropSlides[activeBackdrop % backdropSlides.length]
 
   return (
     <motion.main
       key="sign-in"
-      className={`login-page${variant !== 'classic' ? ` login-page--${variant}` : ''}`}
-      exit={reduceMotion ? undefined : { opacity: 0, y: -20, scale: .97, filter: 'blur(8px)' }}
-      transition={{ duration: reduceMotion ? 0 : .45, ease: [.4, 0, .2, 1] }}
+      className="login-page login-page--default"
+      exit={reduceMotion ? undefined : { opacity: 0, y: -18, scale: .985, filter: 'blur(4px)' }}
+      transition={{ duration: reduceMotion ? 0 : .55, ease: [.22, 1, .36, 1] }}
     >
-      {!isOptionC && backdrop}
-      {isOptionC && <div className="login-standalone-logo"><img src={vensarLogo} alt="Vensar" /></div>}
+      <div className="login-default-technical-backdrop" aria-hidden="true" />
+      <header className="login-standalone-logo">
+        <span className="login-default-header-rail login-default-header-rail--left" aria-hidden="true"><span /></span>
+        <span className="login-logo-frame"><img src={vensarLogo} alt="Vensar" /></span>
+        <span className="login-default-header-rail login-default-header-rail--right" aria-hidden="true"><span /></span>
+      </header>
+      <div className="login-default-layout">
       <div className="login-shell">
         <section className="brand-panel" aria-label="Vensar Connect">
-          {isOptionC && backdrop}
+          <div className="login-backdrop" aria-hidden="true">
+            <div className="login-backdrop-slide" style={{ backgroundImage: `url(${vensarOffice})` }} />
+            <span className="login-backdrop-wash" />
+          </div>
           <div className="brand-content">
-            {!isOptionC && <div className="brand-header">
-              <span className="brand-logo-frame"><img src={vensarLogo} alt="Vensar" /></span>
-              <span className="brand-one">
+            <div className="login-default-brand-top">
+              <span className="login-default-connect-wordmark">
                 <ConnectionSymbol />
                 <span>CONNECT</span>
               </span>
-              <div className="brand-slide-dots" role="group" aria-label="Background photographs">
-                {backdropSlides.map((slide, index) => (
-                  <button
-                    key={slide.label}
-                    type="button"
-                    className={`brand-slide-dot${activeBackdrop === index ? ' is-active' : ''}`}
-                    aria-label={`Show ${slide.label} photograph`}
-                    aria-current={activeBackdrop === index ? 'true' : undefined}
-                    onClick={() => setActiveBackdrop(index)}
-                  />
-                ))}
-              </div>
-            </div>}
+            </div>
 
             <motion.div
               className="brand-message"
@@ -114,11 +66,11 @@ export function LoginScreen({
               transition={{ duration: reduceMotion ? 0 : 0.7, delay: reduceMotion ? 0 : 0.12 }}
             >
               <p className="brand-eyebrow"><span /> ONE SPACE FOR MANAGEMENT</p>
-              <h1>One login.<br /><em>Every Vensar project.</em></h1>
+              <Tagline />
               <p className="brand-description">A clear path to the people, projects and decisions moving Vensar forward.</p>
             </motion.div>
 
-            {!isOptionC && <div className="project-chain" aria-label="Vensar project areas connecting through Vensar Connect">
+            <div className="project-chain" aria-label="Vensar project areas connecting through Vensar Connect">
               <span className="chain-track" aria-hidden="true"><span className="chain-signal" /></span>
               <div className="chain-item"><span className="chain-node"><Route size={16} strokeWidth={1.7} aria-hidden="true" /></span><span>Roads &<br />Highways</span></div>
               <div className="chain-item"><span className="chain-node"><TrainFront size={16} strokeWidth={1.7} aria-hidden="true" /></span><span>Rail &<br />Metro</span></div>
@@ -126,7 +78,7 @@ export function LoginScreen({
               <div className="chain-item"><span className="chain-node"><Waves size={16} strokeWidth={1.7} aria-hidden="true" /></span><span>Irrigation<br />& Water</span></div>
               <div className="chain-item"><span className="chain-node"><Zap size={16} strokeWidth={1.7} aria-hidden="true" /></span><span>Mining &<br />Power</span></div>
               <div className="chain-item chain-item-hub"><span className="chain-node"><Network size={17} strokeWidth={1.8} aria-hidden="true" /></span><span>Vensar<br />Connect</span></div>
-            </div>}
+            </div>
           </div>
         </section>
 
@@ -142,6 +94,7 @@ export function LoginScreen({
                 <motion.div key="credentials" className="step-content credentials-step" {...entrance}>
                   <div className="access-heading">
                     <h2>Welcome back.</h2>
+                    <p>Sign in to continue to your Vensar workspace.</p>
                   </div>
 
                   <form className="auth-form" onSubmit={handleCredentials} aria-busy={busy} noValidate>
@@ -256,10 +209,18 @@ export function LoginScreen({
 
               {step === 'success' && (
                 <motion.div key="success" className="step-content success-content" {...entrance}>
-                  <div className="success-icon"><Check size={32} strokeWidth={2} /></div>
+                  <motion.div
+                    className="success-icon"
+                    initial={reduceMotion ? false : { opacity: 0, scale: .65 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 19 }}
+                  ><Check size={32} strokeWidth={2} /></motion.div>
                   <span className="heading-kicker">VERIFIED ACCESS</span>
                   <h2>Verification complete.</h2>
-                  <p>Welcome to Vensar Connect.</p>
+                  <p>Opening your workspace…</p>
+                  <span className="login-default-success-track" aria-hidden="true">
+                    <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: reduceMotion ? 0 : .75, ease: 'easeInOut' }} />
+                  </span>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -267,34 +228,39 @@ export function LoginScreen({
 
           <footer className="access-footer">
             <span>© {new Date().getFullYear()} Vensar Constructions Company Limited</span>
-            <span className="footer-secure"><LockKeyhole size={12} /> Protected access</span>
+            <span className="footer-secure"><LockKeyhole size={12} /> Secure &amp; encrypted</span>
           </footer>
         </section>
       </div>
-      {isOptionC && (
-        <footer className="login-photo-footer" aria-label="Project image carousel">
-          <div className="login-photo-caption">
-            <span className="login-photo-index">{String(activeBackdrop + 1).padStart(2, '0')} / {String(backdropSlides.length).padStart(2, '0')}</span>
-            <span className="login-photo-name">{backdropSlides[activeBackdrop].label}</span>
+      <aside className="login-default-preview" aria-label="Vensar project photo preview">
+        <div className="login-default-preview-main">
+          <AnimatePresence initial={false}>
+            <motion.img
+              key={previewSlide.image}
+              src={previewSlide.image}
+              alt={previewSlide.label}
+              initial={reduceMotion ? false : { opacity: 0, scale: 1.04 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduceMotion ? undefined : { opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.75, ease: 'easeInOut' }}
+            />
+          </AnimatePresence>
+          <div className="login-default-preview-topline" aria-hidden="true">
+            <span className="login-default-preview-mark" />
+            <span>PROJECTS IN MOTION</span>
           </div>
-          <div className="login-photo-controls" role="group" aria-label="Choose project image">
-            {backdropSlides.map((slide, index) => (
-              <button
-                key={slide.label}
-                type="button"
-                className={`login-photo-dot${activeBackdrop === index ? ' is-active' : ''}`}
-                aria-label={`Show ${slide.label} photograph`}
-                aria-current={activeBackdrop === index ? 'true' : undefined}
-                onClick={() => setActiveBackdrop(index)}
-              />
-            ))}
+          <div className="login-default-preview-caption" aria-live="polite">
+            <span>VENSAR AT WORK</span>
+            <strong>{previewSlide.label}</strong>
+            <small>{String(activeBackdrop + 1).padStart(2, '0')} / {String(backdropSlides.length).padStart(2, '0')}</small>
           </div>
-          <div className="login-photo-arrows">
-            <button type="button" aria-label="Previous image" onClick={() => setActiveBackdrop((activeBackdrop - 1 + backdropSlides.length) % backdropSlides.length)}><ArrowLeft size={17} /></button>
-            <button type="button" aria-label="Next image" onClick={() => setActiveBackdrop((activeBackdrop + 1) % backdropSlides.length)}><ArrowRight size={17} /></button>
+          <div className="login-default-preview-actions">
+            <button type="button" aria-label="Previous photo" onClick={() => setActiveBackdrop((index) => (index - 1 + backdropSlides.length) % backdropSlides.length)}><ArrowLeft size={17} /></button>
+            <button type="button" aria-label="Next photo" onClick={() => setActiveBackdrop((index) => (index + 1) % backdropSlides.length)}><ArrowRight size={17} /></button>
           </div>
-        </footer>
-      )}
+        </div>
+      </aside>
+      </div>
     </motion.main>
   )
 }
