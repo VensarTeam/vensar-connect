@@ -1,3 +1,4 @@
+import { normalizeIndianMobile } from '../auth-client'
 import { type Dispatch, type FormEvent, type SetStateAction } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, LockKeyhole, Network, Route, ShieldCheck, Smartphone, TrainFront, Factory, Waves, Zap } from 'lucide-react'
@@ -27,6 +28,7 @@ export type LoginScreenProps = {
   setCode: Dispatch<SetStateAction<string>>
   challenge: LoginChallenge | null
   resendSeconds: number
+  otpSeconds: number
   busy: boolean
   error: string
   setError: Dispatch<SetStateAction<string>>
@@ -42,7 +44,7 @@ export type LoginScreenProps = {
 export function LoginScreen({
   variant = 'classic',
   step, mobile, setMobile, password, setPassword, showPassword, setShowPassword,
-  code, setCode, challenge, resendSeconds, busy, error, setError,
+  code, setCode, challenge, resendSeconds, otpSeconds, busy, error, setError,
   activeBackdrop, setActiveBackdrop, reduceMotion,
   onCredentials: handleCredentials, onVerify: handleVerify,
   onResend: handleResend, onBack: returnToCredentials,
@@ -112,7 +114,7 @@ export function LoginScreen({
               transition={{ duration: reduceMotion ? 0 : 0.7, delay: reduceMotion ? 0 : 0.12 }}
             >
               <p className="brand-eyebrow"><span /> ONE SPACE FOR MANAGEMENT</p>
-              <h1>A Platform, Where Work's<br /><em>Comes Together.</em></h1>
+              <h1>One login.<br /><em>Every Vensar project.</em></h1>
               <p className="brand-description">A clear path to the people, projects and decisions moving Vensar forward.</p>
             </motion.div>
 
@@ -142,7 +144,7 @@ export function LoginScreen({
                     <h2>Welcome back.</h2>
                   </div>
 
-                  <form className="auth-form" onSubmit={handleCredentials} noValidate>
+                  <form className="auth-form" onSubmit={handleCredentials} aria-busy={busy} noValidate>
                     <div className="field-group">
                       <label htmlFor="mobile">Mobile number</label>
                       <div className="input-wrap mobile-wrap">
@@ -153,11 +155,13 @@ export function LoginScreen({
                           name="mobile"
                           type="tel"
                           inputMode="numeric"
-                          autoComplete="tel-national"
+                          autoComplete="username"
+                          disabled={busy}
+                          required
                           placeholder="10-digit mobile number"
-                          maxLength={10}
+                          maxLength={16}
                           value={mobile}
-                          onChange={(event) => { setMobile(event.target.value.replace(/\D/g, '').slice(0, 10)); setError('') }}
+                          onChange={(event) => { setMobile(normalizeIndianMobile(event.target.value)); setError('') }}
                         />
                       </div>
                     </div>
@@ -171,6 +175,9 @@ export function LoginScreen({
                           name="password"
                           type={showPassword ? 'text' : 'password'}
                           autoComplete="current-password"
+                          maxLength={1024}
+                          disabled={busy}
+                          required
                           placeholder="Enter your password"
                           value={password}
                           onChange={(event) => { setPassword(event.target.value); setError('') }}
@@ -178,6 +185,7 @@ export function LoginScreen({
                         <button
                           type="button"
                           className="visibility-button"
+                          disabled={busy}
                           onClick={() => setShowPassword((value) => !value)}
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
                         >
@@ -188,7 +196,7 @@ export function LoginScreen({
 
                     {error && <p className="form-error" role="alert">{error}</p>}
                     <button className="primary-button" type="submit" disabled={busy}>
-                      {busy ? <span className="button-spinner" aria-hidden="true" /> : <span>Continue securely</span>}
+                      <>{busy && <span className="button-spinner" aria-hidden="true" />}<span>{busy ? 'Sending code…' : 'Send verification code'}</span></>
                       {!busy && <ArrowRight size={19} aria-hidden="true" />}
                     </button>
                   </form>
@@ -198,13 +206,13 @@ export function LoginScreen({
 
               {step === 'otp' && challenge && (
                 <motion.div key="otp" className="step-content otp-step" {...entrance}>
-                  <button className="back-button" type="button" onClick={returnToCredentials} aria-label="Back to sign in"><ArrowLeft size={16} /> Back</button>
+                  <button className="back-button" type="button" onClick={returnToCredentials} disabled={busy} aria-label="Back to sign in"><ArrowLeft size={16} /> Back</button>
                   <div className="access-heading otp-heading">
                     <h2>Enter your code.</h2>
-                    <p id="otp-instructions">Enter the 6-digit code for <strong>{challenge.preview ? 'your Vensar email' : challenge.maskedEmail}</strong>.</p>
+                    <p id="otp-instructions">Enter the 6-digit code for <strong>{challenge.maskedEmail}</strong>.</p>
                   </div>
 
-                  <form className="auth-form" onSubmit={handleVerify} noValidate>
+                  <form className="auth-form" onSubmit={handleVerify} aria-busy={busy} noValidate>
                     <div className="field-group">
                       <label className="otp-visually-hidden" htmlFor="otp">Verification code</label>
                       <div className="otp-wrap">
@@ -221,6 +229,8 @@ export function LoginScreen({
                           type="text"
                           inputMode="numeric"
                           autoComplete="one-time-code"
+                          autoFocus
+                          disabled={busy || otpSeconds <= 0}
                           aria-describedby="otp-instructions"
                           maxLength={6}
                           value={code}
@@ -229,14 +239,15 @@ export function LoginScreen({
                       </div>
                     </div>
                     {error && <p className="form-error" role="alert">{error}</p>}
-                    <button className="primary-button" type="submit" disabled={busy}>
-                      {busy ? <span className="button-spinner" aria-hidden="true" /> : <span>Verify & sign in</span>}
+                    <button className="primary-button" type="submit" disabled={busy || otpSeconds <= 0 || code.length !== 6}>
+                      <>{busy && <span className="button-spinner" aria-hidden="true" />}<span>{busy ? 'Verifying…' : 'Verify & sign in'}</span></>
                       {!busy && <ArrowRight size={19} aria-hidden="true" />}
                     </button>
                   </form>
 
+                  <p className="otp-expiry" role="status">{otpSeconds > 0 ? 'Code expires in ' + countdownLabel(otpSeconds) : 'This code has expired. Go back to sign in again.'}</p>
                   <div className="resend-row">
-                    <button type="button" onClick={handleResend} disabled={busy || resendSeconds > 0}>
+                    <button type="button" onClick={handleResend} disabled={busy || resendSeconds > 0 || otpSeconds <= 0}>
                       {resendSeconds > 0 ? 'Resend in ' + countdownLabel(resendSeconds) : 'Resend code'}
                     </button>
                   </div>

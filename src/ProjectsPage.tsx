@@ -24,7 +24,7 @@ import railgridLogo from './assets/railgrid-logo.png'
 import powertrackLogo from './assets/powertrack-logo-railgrid-style.png'
 import vDriveLogo from './assets/v-drive-logo-railgrid-style.png'
 import { ConnectionSymbol } from './ConnectionSymbol'
-import { authPreviewMode, availableProjects, type AvailableProject } from './auth'
+import { availableProjects, type AvailableProject } from './auth'
 import './ProjectsPage.css'
 
 const connectionNodes = [
@@ -37,6 +37,7 @@ const connectionNodes = [
 ]
 
 type ProjectService = {
+  launchStatus?: AvailableProject['launch_status']
   name: string
   key: string
   category: string
@@ -115,8 +116,8 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
   const [activeDialog, setActiveDialog] = useState<ActiveDialog | null>(null)
   const [dialogError, setDialogError] = useState('')
   const [dialogBusy, setDialogBusy] = useState(false)
-  const [directory, setDirectory] = useState<Map<string, AvailableProject> | null>(authPreviewMode ? null : new Map())
-  const [directoryLoading, setDirectoryLoading] = useState(!authPreviewMode)
+  const [directory, setDirectory] = useState<Map<string, AvailableProject>>(new Map())
+  const [directoryLoading, setDirectoryLoading] = useState(true)
   const [directoryError, setDirectoryError] = useState('')
   const menuRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -127,7 +128,7 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
   const returnFocusRef = useRef<HTMLElement | null>(null)
   const firstName = userName?.split(/\s+/)[0] || null
   const normalizedQuery = query.trim().toLowerCase()
-  const visibleServices = directory === null ? services : Array.from(directory.values()).map((project) => {
+  const visibleServices = Array.from(directory.values()).map((project) => {
     const existing = services.find((service) => service.key === project.project_key)
     return {
       ...(existing || {
@@ -135,6 +136,7 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
         keywords: '', name: project.project_name, category: 'WORKSPACE', description: 'Project workspace.',
       }),
       name: project.project_name,
+      launchStatus: project.launch_status,
       category: project.category?.toUpperCase() || existing?.category || 'WORKSPACE',
       description: project.description || existing?.description || 'Project workspace.',
       url: projectUrl(project.project_url || undefined),
@@ -148,7 +150,6 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
       .some((value) => value.toLowerCase().includes(normalizedQuery)))
 
   useEffect(() => {
-    if (authPreviewMode) return
     let active = true
     void availableProjects().then((projects) => {
       if (active) setDirectory(new Map((projects || []).map((project) => [project.project_key, project])))
@@ -425,14 +426,20 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
                       <span className="projects-dialog-category">{activeDialog.service.category}</span>
                       <h2 id="projects-dialog-title">Go live with {activeDialog.service.name}?</h2>
                       <p id="projects-dialog-description">{activeDialog.service.description}</p>
-                      {!activeDialog.service.url && <p className="projects-dialog-note">This workspace will be available soon.</p>}
+                      {!activeDialog.service.url && <p id="project-launch-status" className="projects-dialog-note" role="status">{
+                        activeDialog.service.launchStatus === 'sso_not_configured'
+                          ? 'Single sign-on setup is incomplete for this workspace.'
+                          : activeDialog.service.launchStatus === 'url_not_configured'
+                            ? 'The website address has not been configured for this workspace.'
+                            : 'This workspace is not connected to Vensar Connect yet.'
+                      }</p>}
                       {dialogError && <p className="projects-dialog-note" role="alert">{dialogError}</p>}
                       <div className="projects-dialog-actions">
                         <button className="projects-dialog-secondary" type="button" onClick={closeDialog}>Not now</button>
                         {activeDialog.service.url ? (
                           <button className="projects-dialog-primary" type="button" disabled={dialogBusy} onClick={() => goLive(activeDialog.service)}>{dialogBusy ? 'Opening…' : 'Go live'} <ArrowUpRight size={17} strokeWidth={1.9} /></button>
                         ) : (
-                          <button className="projects-dialog-primary" type="button" disabled>Go live <ArrowUpRight size={17} strokeWidth={1.9} /></button>
+                          <button className="projects-dialog-primary" type="button" disabled aria-describedby="project-launch-status">Go live <ArrowUpRight size={17} strokeWidth={1.9} /></button>
                         )}
                       </div>
                     </div>

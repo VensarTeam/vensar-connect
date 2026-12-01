@@ -4,7 +4,7 @@ import {
   Globe2, HardDrive, KeyRound, LayoutDashboard, LogOut, Plus, Search,
   ShieldCheck, SlidersHorizontal, Sun, TrainFront, Users, Waves, X, Zap,
 } from 'lucide-react'
-import { apiRequest, authPreviewMode } from './auth'
+import { apiRequest } from './auth'
 import vensarLogo from './assets/vensar-logo.png'
 import { ConnectionSymbol } from './ConnectionSymbol'
 import './ControlPanel.css'
@@ -161,7 +161,6 @@ export function ControlPanel({ userName, role, onBack, onSignOut }: {
   const [draft, setDraft] = useState<ProjectDraft>(blankProject)
 
   const loadDirectory = useCallback(async () => {
-    if (authPreviewMode) { setLoading(false); setError('Connect the backend API to manage real users, projects and activity.'); return }
     try {
       const [users, projectList, accessList] = await Promise.all([
         apiRequest<{ users: Person[] }>('/admin/users'),
@@ -175,7 +174,6 @@ export function ControlPanel({ userName, role, onBack, onSignOut }: {
   }, [])
 
   const loadActivity = useCallback(async () => {
-    if (authPreviewMode) return
     try {
       const params = new URLSearchParams({ days: String(days) })
       if (activityUser) params.set('userId', activityUser)
