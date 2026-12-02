@@ -140,7 +140,8 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
   const dialogRef = useRef<HTMLElement>(null)
   const dialogCloseRef = useRef<HTMLButtonElement>(null)
   const returnFocusRef = useRef<HTMLElement | null>(null)
-  const firstName = userName?.split(/\s+/)[0] || null
+  const fullName = userName?.trim()
+  const avatarInitial = fullName?.replace(/^(?:mr|mrs|ms|miss|dr|prof)\.?\s+/i, '').charAt(0).toUpperCase() || 'V'
   const normalizedQuery = query.trim().toLowerCase()
   const visibleServices = Array.from(directory.values()).map((project): ProjectService => {
     const existing = services.find((service) => service.key === project.project_key)
@@ -283,8 +284,8 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
               aria-controls="projects-account-menu"
               onClick={() => setMenuOpen((open) => !open)}
             >
-              <span className="projects-avatar" aria-hidden="true">{firstName?.charAt(0).toUpperCase() || 'V'}</span>
-              <span className="projects-profile-text"><small>YOUR ACCOUNT</small><strong>{firstName ? <><span className="projects-profile-welcome">Welcome, </span>{firstName}</> : 'Welcome'}</strong></span>
+              <span className="projects-avatar" aria-hidden="true">{avatarInitial}</span>
+              <span className="projects-profile-text"><small>YOUR ACCOUNT</small><strong>{fullName ? <><span className="projects-profile-welcome">Welcome, </span>{fullName}</> : 'Welcome'}</strong></span>
               <ChevronDown className="projects-profile-chevron" size={17} strokeWidth={1.8} aria-hidden="true" />
             </button>
             <AnimatePresence>
@@ -298,7 +299,7 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
                   exit={reduceMotion ? undefined : { opacity: 0, y: -8, scale: .97 }}
                   transition={{ duration: reduceMotion ? 0 : .18 }}
                 >
-                  <div className="projects-menu-person"><span className="projects-menu-avatar" aria-hidden="true">{firstName?.charAt(0).toUpperCase() || 'V'}</span><span><strong>{userName || 'Vensar team member'}</strong><small>Vensar Connect account</small></span></div>
+                  <div className="projects-menu-person"><span className="projects-menu-avatar" aria-hidden="true">{avatarInitial}</span><span><strong>{fullName || 'Vensar team member'}</strong><small>Vensar Connect account</small></span></div>
                   <div className="projects-menu-rule" />
                   {(userRole === 'admin' || userRole === 'developer') && <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onOpenControlPanel() }}><Settings2 size={17} strokeWidth={1.8} aria-hidden="true" />Control panel</button>}
                   <button ref={signOutRef} type="button" role="menuitem" onClick={() => { returnFocusRef.current = triggerRef.current; setMenuOpen(false); setActiveDialog({ type: 'signOut' }) }}><LogOut size={17} strokeWidth={1.8} aria-hidden="true" />Sign out</button>

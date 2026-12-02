@@ -8,14 +8,14 @@
 .projects-layout { width: 100%; margin: 0 auto; }
 .projects-header { position: relative; z-index: 5; display: flex; align-items: center; justify-content: flex-end; min-height: 58px; }
 
-.projects-profile { position: relative; flex: none; }
+.projects-profile { position: relative; flex: none; max-width: 100%; }
 .projects-profile-trigger { display: inline-flex; align-items: center; gap: 9px; min-height: 39px; padding: 3px 9px 3px 3px; border: 1px solid #dfe6eb; border-radius: 12px; background: #ffffffd9; color: #273e55; box-shadow: 0 3px 15px #263c4f0b, inset 0 1px #fff; backdrop-filter: blur(14px); cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s; }
 .projects-profile-trigger:hover, .projects-profile-trigger.is-open { border-color: #b6c9d8; box-shadow: 0 7px 20px #263c4f18; transform: translateY(-1px); }
 .projects-profile-trigger:focus-visible, .projects-account-menu button:focus-visible { outline: 3px solid #6c98b8; outline-offset: 2px; }
 .projects-avatar, .projects-menu-avatar { display: grid; place-items: center; flex: none; width: 31px; height: 31px; border-radius: 9px; background: linear-gradient(150deg, #7598b1, #29435f 75%); color: #fff; font-size: 14px; font-weight: 650; box-shadow: inset 0 1px #ffffff75; }
 .projects-profile-text { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; }
 .projects-profile-text small { color: #9aa5ae; font-size: 8px; font-weight: 800; letter-spacing: .13em; }
-.projects-profile-text strong { color: #334457; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.projects-profile-text strong { color: #334457; font-size: 12px; font-weight: 700; text-align: left; overflow-wrap: anywhere; }
 .projects-profile-chevron { width: 14px; margin-left: 3px; color: #8193a0; transition: transform .2s; }
 .is-open .projects-profile-chevron { transform: rotate(180deg); }
 .projects-account-menu { position: absolute; top: calc(100% + 8px); right: 0; width: 232px; padding: 7px; border: 1px solid #dfe7ec; border-radius: 15px; background: #fffffff0; box-shadow: 0 17px 42px #1d304b22; backdrop-filter: blur(22px); transform-origin: top right; }
@@ -207,7 +207,6 @@
 }
 @media (max-width: 390px) {
   .projects-profile-welcome { display: none; }
-  .projects-profile-text strong { max-width: 70px; overflow: hidden; text-overflow: ellipsis; }
   .projects-hero h1 { font-size: 24px; }
   .projects-card-copy { max-width: 63%; }
 }
