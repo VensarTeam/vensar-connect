@@ -29,6 +29,7 @@ import vDriveBrandArt from './assets/vdrive-by-vensar-splash11.png'
 import { ConnectionSymbol } from './ConnectionSymbol'
 import { Tagline } from './Tagline'
 import { availableProjects, type AvailableProject } from './auth'
+import { subscribeToProjectReturn } from './project-navigation'
 import './ProjectsPage.css'
 
 const connectionNodes = [
@@ -212,6 +213,13 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
     setDialogError('')
     requestAnimationFrame(() => returnFocusRef.current?.focus())
   }
+
+  useEffect(() => subscribeToProjectReturn(window, () => {
+    setDialogBusy(false)
+    setDialogError('')
+    setActiveDialog(null)
+    requestAnimationFrame(() => returnFocusRef.current?.focus())
+  }), [])
 
   function goLive(service: ProjectService) {
     if (!service.url || dialogBusy) return
