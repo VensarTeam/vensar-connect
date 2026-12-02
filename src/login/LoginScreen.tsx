@@ -128,7 +128,6 @@ export function LoginScreen({
                           name="password"
                           type={showPassword ? 'text' : 'password'}
                           autoComplete="current-password"
-                          maxLength={1024}
                           disabled={busy}
                           required
                           placeholder="Enter your password"

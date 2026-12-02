@@ -31,12 +31,14 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [userName, setUserName] = useState<string | null>(null)
+  const [userId, setUserId] = useState<string>()
   const [userRole, setUserRole] = useState<AuthenticatedUser['role'] | null>(null)
   const [activeBackdrop, setActiveBackdrop] = useState(0)
   const reduceMotion = useReducedMotion()
 
   const clearSession = useCallback((message = '') => {
     setUserName(null); setUserRole(null); setStep('credentials')
+    setUserId(undefined)
     setMobile(''); setPassword(''); setCode(''); setChallenge(null)
     setResendSeconds(0); setResendAt(0); setOtpSeconds(0)
     setShowPassword(false); setSessionWarning(''); setError(message)
@@ -44,6 +46,7 @@ function App() {
 
   const applyUser = useCallback((user: AuthenticatedUser) => {
     setUserName(user.name); setUserRole(user.role); setStep('dashboard')
+    setUserId(user.id)
     setChallenge(null); setPassword(''); setCode(''); setError(''); setSessionWarning('')
   }, [])
 
@@ -209,6 +212,7 @@ function App() {
     try {
       const user = await verifyLogin(challenge.challengeId, code)
       setUserName(user.name)
+      setUserId(user.id)
       setUserRole(user.role)
       setCode('')
       setChallenge(null)
@@ -282,7 +286,7 @@ function App() {
             <ProjectsPage key="projects" userName={userName} userRole={userRole} onOpenControlPanel={() => setStep('control')} onSignOut={handleSignOut} reduceMotion={Boolean(reduceMotion)} />
           ) : step === 'control' ? (
             userRole === 'admin' || userRole === 'developer'
-              ? <ControlPanel key="control" userName={userName} role={userRole} onBack={() => setStep('dashboard')} onSignOut={handleSignOut} />
+              ? <ControlPanel key="control" userId={userId} userName={userName} role={userRole} onBack={() => setStep('dashboard')} onSignOut={handleSignOut} />
               : <ProjectsPage key="projects" userName={userName} userRole={userRole} onOpenControlPanel={() => setStep('control')} onSignOut={handleSignOut} reduceMotion={Boolean(reduceMotion)} />
           ) : (
             <LoginScreen

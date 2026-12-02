@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import {
-  Activity, ArrowLeft, BriefcaseBusiness, Check, ChevronDown, Clock3, Factory,
-  Globe2, HardDrive, KeyRound, LayoutDashboard, LogOut, Plus, Search,
-  ShieldCheck, SlidersHorizontal, Sun, TrainFront, Users, Waves, X, Zap,
+  Activity, ArrowLeft, BriefcaseBusiness, Check, ChevronDown, Clock3, Eye, EyeOff, Factory,
+  Globe2, HardDrive, KeyRound, LayoutDashboard, LockKeyhole, LogOut, Minus, Plus, Search,
+  ShieldCheck, SlidersHorizontal, Sun, TrainFront, Trash2, UserCheck, Users, UserX, Waves, X, Zap,
 } from 'lucide-react'
 import { apiRequest } from './auth'
 import vensarLogo from './assets/vensar-logo.png'
@@ -60,7 +60,7 @@ const eventLabels: Record<string, string> = {
   login_succeeded: 'Signed in', login_failed: 'Sign in failed', login_challenge_sent: 'Code sent',
   login_code_resent: 'Code resent', login_code_failed: 'Code rejected', logout: 'Signed out',
   project_handoff_created: 'Opened project', project_handoff_redeemed: 'Signed in to project',
-  user_created: 'Created user', user_updated: 'Updated user', project_created: 'Created project',
+  user_created: 'Created user', user_updated: 'Updated user', user_deleted: 'Deleted user', project_created: 'Created project',
   project_updated: 'Updated project', access_updated: 'Changed access',
 }
 
@@ -125,8 +125,8 @@ function projectDraft(project: Project): ProjectDraft {
   }
 }
 
-export function ControlPanel({ userName, role, onBack, onSignOut }: {
-  userName: string | null; role: 'admin' | 'developer'; onBack: () => void; onSignOut: () => Promise<void>
+export function ControlPanel({ userId, userName, role, onBack, onSignOut }: {
+  userId?: string; userName: string | null; role: 'admin' | 'developer'; onBack: () => void; onSignOut: () => Promise<void>
 }) {
   const [tab, setTab] = useState<Tab>('overview')
   const [people, setPeople] = useState<Person[]>([])
@@ -152,13 +152,26 @@ export function ControlPanel({ userName, role, onBack, onSignOut }: {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [personModal, setPersonModal] = useState(false)
+  const [viewedPersonId, setViewedPersonId] = useState<string | null>(null)
+  const personDialog = useRef<HTMLDialogElement>(null)
+  const [personToDelete, setPersonToDelete] = useState<Person | null>(null)
+  const deleteDialog = useRef<HTMLDialogElement>(null)
   const [projectModal, setProjectModal] = useState(false)
   const [signOutModal, setSignOutModal] = useState(false)
   const [newPerson, setNewPerson] = useState({
     name: '', email: '', mobile: '', password: '', role: 'management' as Role,
     department: '', designation: '',
   })
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [draft, setDraft] = useState<ProjectDraft>(blankProject)
+
+  useEffect(() => {
+    if (personToDelete) deleteDialog.current?.showModal()
+  }, [personToDelete])
+
+  useEffect(() => {
+    if (viewedPersonId) personDialog.current?.showModal()
+  }, [viewedPersonId])
 
   const loadDirectory = useCallback(async () => {
     try {
@@ -226,6 +239,7 @@ export function ControlPanel({ userName, role, onBack, onSignOut }: {
   const accessProjects = accessProject ? projects.filter((project) => project.id === accessProject) : projects
   const grantSet = useMemo(() => new Set(grants.filter((grant) => grant.is_active)
     .map((grant) => `${grant.user_id}:${grant.project_id}`)), [grants])
+  const viewedPerson = people.find((person) => person.id === viewedPersonId)
 
   async function mutation(path: string, body: object, success: string) {
     setBusy(true); setError(''); setNotice('')
@@ -243,16 +257,21 @@ export function ControlPanel({ userName, role, onBack, onSignOut }: {
 
   async function createPerson(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (Array.from(newPerson.password.trim()).length < 4) {
+      setError('Use at least 4 characters.')
+      return
+    }
+    if (newPerson.password !== confirmPassword) {
+      setError('Passwords do not match.')
+      return
+    }
     const done = await mutation('/admin/users', {
       name: newPerson.name, email: newPerson.email,
       contact: '+91' + newPerson.mobile.replace(/\D/g, ''),
       password: newPerson.password, role: newPerson.role,
       department: newPerson.department, designation: newPerson.designation,
     }, 'User created. Assign their project access next.')
-    if (done) {
-      setPersonModal(false)
-      setNewPerson({ name: '', email: '', mobile: '', password: '', role: 'management', department: '', designation: '' })
-    }
+    if (done) closePersonModal()
   }
 
   async function saveProject(event: FormEvent<HTMLFormElement>) {
@@ -271,9 +290,17 @@ export function ControlPanel({ userName, role, onBack, onSignOut }: {
       isActive ? 'User updated.' : 'User deactivated and signed out.')
   }
 
+  async function confirmDeletePerson() {
+    if (!personToDelete || busy || role !== 'admin') return
+    const done = await mutation('/admin/users/delete', { id: personToDelete.id }, 'User deleted.')
+    if (done) deleteDialog.current?.close()
+  }
+
   function closePersonModal() {
     setPersonModal(false)
     setNewPerson({ name: '', email: '', mobile: '', password: '', role: 'management', department: '', designation: '' })
+    setConfirmPassword('')
+    setError('')
   }
 
   return (
@@ -329,15 +356,49 @@ export function ControlPanel({ userName, role, onBack, onSignOut }: {
                 <div className="control-content">
                   <div className="control-toolbar"><label className="control-search"><Search size={17} /><input value={personFilter} onChange={(event) => setPersonFilter(event.target.value)} placeholder="Search users" aria-label="Search users" /></label><label className="control-select"><span className="sr-only">Role</span><select value={personRole} onChange={(event) => setPersonRole(event.target.value as Role | 'all')}><option value="all">All roles</option><option value="admin">Admin</option><option value="developer">Developer</option><option value="management">Management</option></select><ChevronDown size={15} /></label><label className="control-select"><span className="sr-only">Status</span><select value={personStatus} onChange={(event) => setPersonStatus(event.target.value as typeof personStatus)}><option value="all">All status</option><option value="active">Active</option><option value="inactive">Inactive</option></select><ChevronDown size={15} /></label><span className="control-result-count">{filteredPeople.length} {filteredPeople.length === 1 ? 'user' : 'users'}</span>{role === 'admin' && <button className="control-primary" type="button" onClick={() => setPersonModal(true)}><Plus size={17} />New user</button>}</div>
                   <div className="control-panel control-table-wrap">
-                    <table className="control-table">
-                      <thead><tr><th>User</th><th>Department</th><th>Role</th><th>Projects</th><th>Status</th>{role === 'admin' && <th>Manage</th>}</tr></thead>
+                    <table className="control-table control-users-table">
+                      <thead><tr><th>User</th><th>Department</th><th>Role</th><th>Projects</th><th>Status</th><th>Actions</th></tr></thead>
                       <tbody>{filteredPeople.map((person) => <tr key={person.id}>
                         <td><div className="control-person-cell"><span>{person.name.charAt(0)}</span><div><strong>{person.name}</strong><small>{person.email} · {person.contact}</small></div></div></td>
                         <td data-label="Department"><span>{person.department || '—'}<small className="control-cell-sub">{person.designation || ''}</small></span></td>
-                        <td data-label="Role">{role === 'admin' ? <label className="control-select"><span className="sr-only">Role for {person.name}</span><select value={person.role} disabled={busy} onChange={(event) => { void setPersonState(person, event.target.value as Role, person.is_active) }}><option value="management">Management</option><option value="developer">Developer</option><option value="admin">Admin</option></select><ChevronDown size={14} /></label> : <span className={`control-badge control-badge-${person.role}`}>{person.role}</span>}</td>
+                        <td data-label="Role">
+                          {role === 'admin' && person.id !== userId ? (
+                            <label className="control-select">
+                              <span className="sr-only">Role for {person.name}</span>
+                              <select value={person.role} disabled={busy} onChange={(event) => {
+                                void setPersonState(person, event.target.value as Role, person.is_active)
+                              }}>
+                                <option value="management">Management</option><option value="developer">Developer</option><option value="admin">Admin</option>
+                              </select>
+                              <ChevronDown size={14} />
+                            </label>
+                          ) : <span className={`control-badge control-badge-${person.role}`}>{person.role}</span>}
+                        </td>
                         <td data-label="Projects">{person.project_count}</td>
                         <td data-label="Status"><span className={`control-status ${person.is_active ? 'is-on' : ''}`}>{person.is_active ? 'Active' : 'Inactive'}</span></td>
-                        {role === 'admin' && <td data-label="Manage"><div className="control-row-actions"><button type="button" disabled={busy} onClick={() => { void setPersonState(person, person.role, !person.is_active) }}>{person.is_active ? 'Deactivate' : 'Activate'}</button></div></td>}
+                        <td data-label="Actions" className="control-users-action">
+                          <div className="control-row-actions control-user-actions">
+                            <button type="button" disabled={busy} title="Project access" aria-label={`Project access for ${person.name}`} aria-haspopup="dialog"
+                              onClick={() => { setError(''); setNotice(''); setViewedPersonId(person.id) }}>
+                              <KeyRound size={16} aria-hidden="true" />
+                            </button>
+                            {role === 'admin' && person.id !== userId && (
+                              <>
+                                <button type="button" className={person.is_active ? '' : 'control-activate-user'} disabled={busy}
+                                  title={person.is_active ? 'Deactivate user' : 'Activate user'}
+                                  aria-label={`${person.is_active ? 'Deactivate' : 'Activate'} ${person.name}`}
+                                  onClick={() => { void setPersonState(person, person.role, !person.is_active) }}>
+                                  {person.is_active ? <UserX size={16} aria-hidden="true" /> : <UserCheck size={16} aria-hidden="true" />}
+                                </button>
+                                <button className="control-delete-user" type="button" disabled={busy} title="Delete user"
+                                  aria-label={`Delete ${person.name}`} aria-haspopup="dialog"
+                                  onClick={() => { setError(''); setPersonToDelete(person) }}>
+                                  <Trash2 size={16} aria-hidden="true" />
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </td>
                       </tr>)}</tbody>
                     </table>
                     {filteredPeople.length === 0 && <Empty text="No users found." />}
@@ -386,10 +447,131 @@ export function ControlPanel({ userName, role, onBack, onSignOut }: {
         </div>
       </div>
 
-      {personModal && <div className="control-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closePersonModal() }}><section className="control-modal" role="dialog" aria-modal="true" aria-labelledby="new-person-title"><div className="control-modal-head"><div><span>TEAM DIRECTORY</span><h2 id="new-person-title">Create user</h2></div><button type="button" onClick={closePersonModal} aria-label="Close"><X size={19} /></button></div><form onSubmit={(event) => { void createPerson(event) }}><div className="control-form-grid"><label>Full name<input required maxLength={160} value={newPerson.name} onChange={(event) => setNewPerson({ ...newPerson, name: event.target.value })} /></label><label>Role<select value={newPerson.role} onChange={(event) => setNewPerson({ ...newPerson, role: event.target.value as Role })}><option value="management">Management</option><option value="developer">Developer</option><option value="admin">Admin</option></select></label><label>Mobile number<span className="control-mobile-field">+91 <input required inputMode="numeric" pattern="[6-9][0-9]{9}" maxLength={10} value={newPerson.mobile} onChange={(event) => setNewPerson({ ...newPerson, mobile: event.target.value.replace(/\D/g, '') })} /></span></label><label>Company email<input required type="email" pattern="[^@ ]+@vensar\.com" value={newPerson.email} onChange={(event) => setNewPerson({ ...newPerson, email: event.target.value })} /></label><label>Department<input maxLength={120} value={newPerson.department} onChange={(event) => setNewPerson({ ...newPerson, department: event.target.value })} /></label><label>Designation<input maxLength={120} value={newPerson.designation} onChange={(event) => setNewPerson({ ...newPerson, designation: event.target.value })} /></label><label className="control-form-full">Temporary password<input required type="password" minLength={10} autoComplete="new-password" value={newPerson.password} onChange={(event) => setNewPerson({ ...newPerson, password: event.target.value })} /><small>At least 10 characters. Share it with the user through a secure channel.</small></label></div>{error && <p className="control-modal-error" role="alert">{error}</p>}<div className="control-form-actions"><button type="button" onClick={closePersonModal}>Cancel</button><button className="control-primary" type="submit" disabled={busy}>{busy ? 'Creating…' : 'Create user'}</button></div></form></section></div>}
+      {personModal && (
+        <div className="control-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closePersonModal() }}>
+          <section className="control-modal" role="dialog" aria-modal="true" aria-labelledby="new-person-title">
+            <div className="control-modal-head"><div><span>TEAM DIRECTORY</span><h2 id="new-person-title">Create user</h2></div><button type="button" onClick={closePersonModal} aria-label="Close"><X size={19} /></button></div>
+            <form onSubmit={(event) => { void createPerson(event) }}>
+              <div className="control-form-grid">
+                <label>Full name<input required maxLength={160} value={newPerson.name} onChange={(event) => setNewPerson({ ...newPerson, name: event.target.value })} /></label>
+                <label>Role<select value={newPerson.role} onChange={(event) => setNewPerson({ ...newPerson, role: event.target.value as Role })}><option value="management">Management</option><option value="developer">Developer</option><option value="admin">Admin</option></select></label>
+                <label>Mobile number<span className="control-mobile-field">+91 <input required inputMode="numeric" pattern="[6-9][0-9]{9}" maxLength={10} value={newPerson.mobile} onChange={(event) => setNewPerson({ ...newPerson, mobile: event.target.value.replace(/\D/g, '') })} /></span></label>
+                <label>Company email<input required type="email" pattern="[^@ ]+@vensar\.com" value={newPerson.email} onChange={(event) => setNewPerson({ ...newPerson, email: event.target.value })} /></label>
+                <label>Department<input maxLength={120} value={newPerson.department} onChange={(event) => setNewPerson({ ...newPerson, department: event.target.value })} /></label>
+                <label>Designation<input maxLength={120} value={newPerson.designation} onChange={(event) => setNewPerson({ ...newPerson, designation: event.target.value })} /></label>
+                <PasswordField id="new-user-password" label="Temporary password" value={newPerson.password} disabled={busy}
+                  hint="Use at least 4 characters."
+                  onChange={(password) => { setNewPerson({ ...newPerson, password }); setError('') }} />
+                <PasswordField id="new-user-confirm-password" label="Confirm password" value={confirmPassword} disabled={busy}
+                  onChange={(password) => { setConfirmPassword(password); setError('') }} />
+              </div>
+              {error && <p className="control-modal-error" role="alert">{error}</p>}
+              <div className="control-form-actions"><button type="button" onClick={closePersonModal}>Cancel</button><button className="control-primary" type="submit" disabled={busy}>{busy ? 'Creating…' : 'Create user'}</button></div>
+            </form>
+          </section>
+        </div>
+      )}
       {projectModal && <div className="control-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setProjectModal(false) }}><section className="control-modal" role="dialog" aria-modal="true" aria-labelledby="project-editor-title"><div className="control-modal-head"><div><span>PROJECT DIRECTORY</span><h2 id="project-editor-title">{draft.id ? 'Edit project' : 'New project'}</h2></div><button type="button" onClick={() => setProjectModal(false)} aria-label="Close"><X size={19} /></button></div><form onSubmit={(event) => { void saveProject(event) }}><div className="control-form-grid"><label>Project name<input required maxLength={160} value={draft.projectName} onChange={(event) => setDraft({ ...draft, projectName: event.target.value })} /></label><label>Project key<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="railgrid" value={draft.projectKey} onChange={(event) => setDraft({ ...draft, projectKey: event.target.value.toLowerCase() })} /></label><label>Category<input maxLength={80} value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })} /></label><label>Project URL<input type="url" placeholder="https://…" value={draft.projectUrl} onChange={(event) => setDraft({ ...draft, projectUrl: event.target.value })} /></label><label className="control-form-full">Description<input maxLength={500} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} /></label><label>Background image URL<input type="url" value={draft.backgroundImageUrl} onChange={(event) => setDraft({ ...draft, backgroundImageUrl: event.target.value })} /></label><label>Logo URL<input type="url" value={draft.logoUrl} onChange={(event) => setDraft({ ...draft, logoUrl: event.target.value })} /></label><label className="control-toggle-label"><input type="checkbox" checked={draft.isActive} onChange={(event) => setDraft({ ...draft, isActive: event.target.checked })} /> Active project</label></div>{error && <p className="control-modal-error" role="alert">{error}</p>}<div className="control-form-actions"><button type="button" onClick={() => setProjectModal(false)}>Cancel</button><button className="control-primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save project'}</button></div></form></section></div>}
       {signOutModal && <div className="control-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setSignOutModal(false) }}><section className="control-modal control-confirm" role="dialog" aria-modal="true" aria-labelledby="control-signout-title"><div className="control-modal-head"><div><span>VENSAR CONNECT</span><h2 id="control-signout-title">Sign out?</h2></div><button type="button" onClick={() => setSignOutModal(false)} aria-label="Close"><X size={19} /></button></div><p>You’ll return to the sign in page.</p><div className="control-form-actions"><button type="button" onClick={() => setSignOutModal(false)}>Stay signed in</button><button className="control-primary" type="button" disabled={busy} onClick={() => { setBusy(true); void onSignOut().catch((cause) => { setError(cause instanceof Error ? cause.message : 'Could not sign out.'); setSignOutModal(false) }).finally(() => setBusy(false)) }}>Sign out</button></div></section></div>}
+      {viewedPersonId && (
+        <dialog ref={personDialog} className="control-modal control-user-dialog"
+          aria-labelledby="control-user-title"
+          onCancel={(event) => { if (busy) event.preventDefault() }}
+          onClose={() => { setViewedPersonId(null); setError('') }}>
+          <div className="control-modal-head">
+            <div>
+              <h2 id="control-user-title">Project access</h2>
+              {viewedPerson && <p>{viewedPerson.name}</p>}
+            </div>
+            <button type="button" aria-label="Close project access" disabled={busy} onClick={() => personDialog.current?.close()}><X size={19} /></button>
+          </div>
+          {viewedPerson && (
+            <div className="control-user-dialog-body">
+              <div>
+                {projects.length === 0 ? <p>No projects available.</p> : (
+                  <ul className="control-user-projects">
+                    {projects.map((project) => {
+                      const granted = grantSet.has(`${viewedPerson.id}:${project.id}`)
+                      const ProjectIcon = projectIcons[project.project_key] || BriefcaseBusiness
+                      return (
+                        <li key={project.id}>
+                          <span className="control-project-monogram"><ProjectIcon size={18} aria-hidden="true" /></span>
+                          <div>
+                            <strong>{project.project_name}</strong>
+                            <small className={granted ? 'is-granted' : ''}>
+                              {granted ? <Check size={13} aria-hidden="true" /> : <LockKeyhole size={12} aria-hidden="true" />}
+                              {granted ? 'Access granted' : 'No access'}{!project.is_active && ' · Inactive project'}
+                            </small>
+                          </div>
+                          <div className="control-row-actions control-user-actions">
+                            <button className={granted ? 'control-remove-grant' : 'control-activate-user'} type="button"
+                              disabled={busy || (!granted && (!project.is_active || !viewedPerson.is_active))}
+                              title={granted ? 'Remove access' : 'Grant access'}
+                              aria-label={`${granted ? 'Remove' : 'Grant'} access to ${project.project_name}`}
+                              onClick={() => { void setGrant(viewedPerson.id, project.id, !granted) }}>
+                              {granted ? <Minus size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+                            </button>
+                          </div>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </div>
+              {error && <p className="control-modal-error" role="alert">{error}</p>}
+              {notice && <p className="control-user-feedback" role="status">{notice}</p>}
+            </div>
+          )}
+        </dialog>
+      )}
+      {personToDelete && (
+        <dialog
+          ref={deleteDialog}
+          className="control-modal control-confirm control-delete-dialog"
+          aria-labelledby="control-delete-title"
+          aria-describedby="control-delete-description"
+          onCancel={(event) => { if (busy) event.preventDefault() }}
+          onClose={() => { setPersonToDelete(null); setError('') }}
+        >
+          <div className="control-modal-head">
+            <h2 id="control-delete-title">Delete user?</h2>
+          </div>
+          <p id="control-delete-description">
+            Delete <strong>{personToDelete.name}</strong> ({personToDelete.email})? They will be signed out and lose access to all workspaces.
+          </p>
+          {error && <p className="control-modal-error" role="alert">{error}</p>}
+          <div className="control-form-actions">
+            <button type="button" disabled={busy} onClick={() => deleteDialog.current?.close()}>Cancel</button>
+            <button className="control-primary control-delete-confirm" type="button" disabled={busy} onClick={() => { void confirmDeletePerson() }}>
+              {busy ? 'Deleting…' : 'Delete user'}
+            </button>
+          </div>
+        </dialog>
+      )}
     </main>
+  )
+}
+
+function PasswordField({ id, label, value, onChange, hint, disabled }: {
+  id: string; label: string; value: string; onChange: (value: string) => void; hint?: string; disabled: boolean
+}) {
+  const [visible, setVisible] = useState(false)
+  const Icon = visible ? EyeOff : Eye
+  return (
+    <div className="control-password-field">
+      <label htmlFor={id}>{label}</label>
+      <div className="control-password-input">
+        <input id={id} required type={visible ? 'text' : 'password'} autoComplete="new-password"
+          autoCapitalize="none" spellCheck={false}
+          value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}
+          aria-describedby={hint ? `${id}-hint` : undefined} />
+        <button type="button" disabled={disabled} onClick={() => setVisible(!visible)}
+          aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`} aria-controls={id}>
+          <Icon size={18} aria-hidden="true" />
+        </button>
+      </div>
+      {hint && <small id={`${id}-hint`}>{hint}</small>}
+    </div>
   )
 }
 

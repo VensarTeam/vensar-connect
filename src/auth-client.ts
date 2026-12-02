@@ -1,5 +1,5 @@
 export type LoginChallenge = { challengeId: string; maskedEmail: string; resendAfterSeconds: number; expiresAt: string }
-export type AuthenticatedUser = { name: string | null; role: 'admin' | 'developer' | 'management' }
+export type AuthenticatedUser = { id?: string; name: string | null; role: 'admin' | 'developer' | 'management' }
 
 export class AuthApiError extends Error {
   readonly status: number
@@ -32,7 +32,8 @@ function profile(value: unknown): AuthenticatedUser {
       !['admin', 'developer', 'management', 'employee', 'manager'].includes(user.role)) {
     throw new AuthApiError('The sign-in service returned an invalid employee profile.', 502)
   }
-  return { name: user.name.trim().slice(0, 160), role: user.role === 'admin' || user.role === 'developer' ? user.role : 'management' }
+  return { ...(typeof user.id === 'string' && { id: user.id }), name: user.name.trim().slice(0, 160),
+    role: user.role === 'admin' || user.role === 'developer' ? user.role : 'management' }
 }
 function challenge(value: unknown): LoginChallenge {
   const data = record(value)

@@ -160,6 +160,16 @@
 .control-table th, .control-matrix thead th { padding: 13px 16px; background: #f4f8f9; color: #718a98; font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
 .control-table td { padding: 12px 16px; border-top: 1px solid #edf1f2; color: #3b586b; font-size: 13px; }
 .control-table tbody tr:hover, .control-matrix tbody tr:hover { background: #f9fbfc; }
+.control-users-table th:last-child, .control-users-action { text-align: right; }
+.control-users-action .control-row-actions { justify-content: flex-end; }
+.control-user-actions { flex-wrap: nowrap; }
+.control-row-actions.control-user-actions button { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; }
+.control-user-actions button:focus-visible { outline: 2px solid #507e9b; outline-offset: 2px; }
+.control-user-actions button:disabled { opacity: .5; cursor: not-allowed; }
+.control-user-actions .control-activate-user { color: #267352; border-color: #c9e4d6; background: #f2faf5; }
+.control-user-actions .control-activate-user:hover:not(:disabled) { background: #e3f3ea; }
+.control-user-actions .control-remove-grant { color: #9b4339; border-color: #edd5d0; }
+.control-user-actions .control-remove-grant:hover:not(:disabled) { background: #fff0ed; }
 .control-person-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .control-person-cell > span { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: #e7eff2; color: #42677b; font-size: 13px; font-weight: 800; }
 .control-person-cell > div { min-width: 0; }
@@ -177,6 +187,8 @@
 .control-table td > .control-select select { min-height: 30px; min-width: 82px; max-width: 104px; font-size: 12px; }
 .control-row-actions button { min-height: 32px; padding: 0 9px; border: 1px solid #d8e3e8; border-radius: 8px; background: #fff; color: #4a6a7c; font-size: 11px; font-weight: 700; cursor: pointer; }
 .control-row-actions button:hover { background: #f1f6f8; }
+.control-row-actions .control-delete-user { color: #a32929; border-color: #edcdcd; }
+.control-row-actions .control-delete-user:hover:not(:disabled) { background: #fff0ed; }
 .control-project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .control-project-card { position: relative; isolation: isolate; min-width: 0; min-height: 197px; overflow: hidden; border: 1px solid #d8e4e8; border-radius: 17px; background: #eef3f5; box-shadow: 0 9px 26px #17364e0c, 0 1px 2px #17364e08; transition: transform .25s ease, box-shadow .25s ease; }
 .control-project-card:hover { transform: translateY(-3px); box-shadow: 0 15px 30px #17364e18; }
@@ -232,6 +244,13 @@
 .control-form-grid input:focus, .control-form-grid select:focus { border-color: #8fb0c0; box-shadow: 0 0 0 3px #c7dde765; }
 .control-form-full { grid-column: 1 / -1; }
 .control-form-grid label small { color: #8598a3; font-size: 11px; font-weight: 500; }
+.control-password-field { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.control-password-field small { color: #607987; font-size: 11px; }
+.control-password-input { position: relative; }
+.control-password-input input { padding-inline-end: 42px; }
+.control-password-input button { position: absolute; inset: 3px 3px 3px auto; width: 35px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #4e6979; cursor: pointer; }
+.control-password-input button:hover { background: #edf4f6; }
+.control-password-input button:focus-visible { outline: 2px solid #628bac; outline-offset: -2px; }
 .control-mobile-field { display: flex; align-items: center; gap: 7px; min-height: 39px; padding-left: 10px; border: 1px solid #d5e1e6; border-radius: 9px; background: #fbfdfd; }
 .control-mobile-field input { border: 0; }
 .control-toggle-label { flex-direction: row !important; align-items: center; }
@@ -242,6 +261,23 @@
 .control-confirm { max-width: 410px; padding-bottom: 23px; }
 .control-confirm > p { margin: 18px 24px; color: #6a8290; font-size: 13px; }
 .control-confirm .control-form-actions { margin: 0 24px; }
+.control-delete-dialog, .control-user-dialog { position: fixed; inset: 0; margin: auto; width: min(560px, calc(100% - 32px)); max-height: 90dvh; padding: 0; }
+.control-delete-dialog { width: min(410px, calc(100% - 32px)); padding-bottom: 23px; }
+.control-delete-dialog::backdrop, .control-user-dialog::backdrop { background: #102b3eaa; backdrop-filter: blur(7px); }
+.control-user-dialog .control-modal-head { align-items: flex-start; }
+.control-user-dialog .control-modal-head > button { flex: none; }
+.control-user-dialog .control-modal-head p { margin: 6px 0 0; color: #607987; font-size: 13px; overflow-wrap: anywhere; }
+.control-user-dialog-body { display: grid; gap: 20px; padding: 18px clamp(14px, 4vw, 24px) 24px; color: #3b586b; }
+.control-user-projects { display: grid; margin: 0; padding: 0; border: 1px solid #dce5e9; border-radius: 10px; list-style: none; }
+.control-user-projects li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 11px; padding: 10px 12px; }
+.control-user-projects li + li { border-top: 1px solid #edf1f2; }
+.control-user-projects strong { display: block; overflow-wrap: anywhere; font-size: 13px; }
+.control-user-projects small { display: flex; align-items: center; gap: 5px; margin-top: 3px; color: #607987; font-size: 11px; }
+.control-user-projects small svg { flex: none; }
+.control-user-projects small.is-granted { color: #267352; }
+.control-user-feedback, .control-user-dialog-body .control-modal-error { margin: 0; font-size: 13px; }
+.control-delete-dialog .control-delete-confirm { background: #a32929; color: #fff; }
+.control-delete-dialog .control-delete-confirm:hover:not(:disabled) { background: #872121; }
 @media (max-width: 1150px) { .control-shell { grid-template-columns: 210px minmax(0, 1fr); } .control-main { padding-left: 27px; padding-right: 27px; } .control-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .control-project-grid { grid-template-columns: 1fr; } }
 @media (max-width: 1100px) { .control-insights-grid { grid-template-columns: minmax(0, 1.35fr) minmax(230px, .85fr); } }
 @media (max-width: 870px) { .control-two-col, .control-insights-grid, .control-activity-detail-grid { grid-template-columns: 1fr; } .control-activity-list, .control-session-list { max-height: 360px; } .control-activity-detail-grid .control-activity-list, .control-activity-detail-grid .control-session-list { max-height: none; } }
