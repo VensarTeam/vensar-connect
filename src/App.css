@@ -127,8 +127,7 @@
 
 .brand-eyebrow,
 .heading-kicker,
-.access-badge,
-.step-indicator {
+.access-badge {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .17em;
@@ -238,7 +237,6 @@
 .access-topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .access-badge { display: inline-flex; align-items: center; gap: 8px; color: #4d6070; white-space: nowrap; }
 .access-badge svg { color: #788592; }
-.step-indicator { color: #677b89; white-space: nowrap; }
 .step-content { margin-top: 38px; }
 .credentials-step .access-heading h2 { margin-top: 0; }
 .heading-kicker { display: block; color: #8b8074; }

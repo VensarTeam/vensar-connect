@@ -41,7 +41,10 @@ export function LoginScreen({
       <div className="login-default-technical-backdrop" aria-hidden="true" />
       <header className="login-standalone-logo">
         <span className="login-default-header-rail login-default-header-rail--left" aria-hidden="true"><span /></span>
-        <span className="login-logo-frame"><img src={vensarLogo} alt="Vensar" /></span>
+        <span className="login-logo-frame">
+          <img src={vensarLogo} alt="Vensar" />
+          <span className="login-header-connect"><ConnectionSymbol />CONNECT</span>
+        </span>
         <span className="login-default-header-rail login-default-header-rail--right" aria-hidden="true"><span /></span>
       </header>
       <div className="login-default-layout">
@@ -86,7 +89,6 @@ export function LoginScreen({
           <div className="access-content">
             <div className="access-topline">
               <span className="access-badge"><ShieldCheck size={16} strokeWidth={1.8} /> SECURE MANAGEMENT ACCESS</span>
-              <span className="step-indicator">{step === 'credentials' ? '01 / 02' : step === 'otp' ? '02 / 02' : '✓'}</span>
             </div>
 
             <AnimatePresence mode="wait">
