@@ -8,9 +8,10 @@ import { apiRequest } from './auth'
 import vensarLogo from './assets/vensar-logo.png'
 import { ConnectionSymbol } from './ConnectionSymbol'
 import './ControlPanel.css'
+import { ProjectAccounts } from './ProjectAccounts'
 
 type Role = 'admin' | 'developer' | 'management'
-type Tab = 'overview' | 'people' | 'projects' | 'access' | 'activity'
+type Tab = 'overview' | 'people' | 'projects' | 'access' | 'accounts' | 'activity'
 type Person = {
   id: string; name: string; email: string; contact: string; role: Role; is_active: boolean
   department: string | null; designation: string | null; project_count: number; created_at: string
@@ -46,6 +47,7 @@ const tabs: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'people', label: 'Users', icon: Users },
   { id: 'projects', label: 'Projects', icon: BriefcaseBusiness },
   { id: 'access', label: 'Access', icon: KeyRound },
+  { id: 'accounts', label: 'Project accounts', icon: UserCheck },
   { id: 'activity', label: 'Activity', icon: Activity },
 ]
 const projectIcons: Record<string, typeof Waves> = {
@@ -62,6 +64,8 @@ const eventLabels: Record<string, string> = {
   project_handoff_created: 'Opened project', project_handoff_redeemed: 'Signed in to project',
   user_created: 'Created user', user_updated: 'Updated user', user_deleted: 'Deleted user', project_created: 'Created project',
   project_updated: 'Updated project', access_updated: 'Changed access',
+  project_account_requested: 'Requested project account change', project_account_linked: 'Linked project account', project_account_created: 'Created project account',
+  project_account_failed: 'Project account change failed',
 }
 
 function browserName(agent: string | null): string {
@@ -309,7 +313,7 @@ export function ControlPanel({ userId, userName, role, onBack, onSignOut }: {
         <aside className="control-sidebar" aria-label="Control panel navigation">
           <div className="control-brand"><img src={vensarLogo} alt="Vensar" /><span><ConnectionSymbol />CONNECT</span></div>
           <nav className="control-nav" aria-label="Sections">
-            {tabs.map(({ id, label, icon: Icon }) => (
+            {tabs.filter(item => item.id !== 'accounts' || role === 'admin').map(({ id, label, icon: Icon }) => (
               <button key={id} type="button" className={tab === id ? 'is-active' : ''} onClick={() => setTab(id)}>
                 <Icon size={19} strokeWidth={1.8} aria-hidden="true" />{label}
               </button>
@@ -337,6 +341,7 @@ export function ControlPanel({ userId, userName, role, onBack, onSignOut }: {
           {error && <div className="control-error" role="alert">{error}</div>}
           {loading ? <div className="control-loading">Loading your control panel…</div> : (
             <>
+              {tab === 'accounts' && role === 'admin' && <ProjectAccounts people={people} onChanged={loadDirectory} />}
               {tab === 'overview' && (
                 <div className="control-content">
                   <div className="control-stat-grid">

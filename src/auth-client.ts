@@ -49,13 +49,13 @@ function challenge(value: unknown): LoginChallenge {
 
 export function createAuthClient(baseUrl = '/api', transport: typeof fetch = (...args) => fetch(...args)) {
   const base = baseUrl.trim().replace(/\/+$/, '') || '/api'
-  async function request<T>(path: string, body?: object): Promise<T> {
+  async function request<T>(path: string, body?: object, timeoutMs = 15000): Promise<T> {
     let response: Response
     try {
       response = await transport(base + path, {
         method: body === undefined ? 'GET' : 'POST', credentials: 'include', cache: 'no-store',
         headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(15000),
+        body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs),
       })
     } catch { throw new AuthApiError('Could not reach the sign-in service. Check your connection and try again.') }
     const data: unknown = await response.json().catch(() => null)

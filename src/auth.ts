@@ -6,8 +6,8 @@ const client = createAuthClient(import.meta.env.VITE_AUTH_API_URL || '/api')
 export const { startLogin, verifyLogin, resendLoginCode, signOut, currentUser, heartbeat } = client
 export const SESSION_EXPIRED_EVENT = 'connect:session-expired'
 
-export async function apiRequest<T>(path: string, body?: object): Promise<T> {
-  try { return await client.request<T>(path, body) }
+export async function apiRequest<T>(path: string, body?: object, timeoutMs = 15000): Promise<T> {
+  try { return await client.request<T>(path, body, timeoutMs) }
   catch (error) {
     if (error && typeof error === 'object' && 'status' in error && error.status === 401) window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
     throw error
