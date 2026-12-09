@@ -12,7 +12,7 @@ type Metadata = {
   reporting?: { reportingManagers: Candidate[]; engineers: Candidate[] }
 }
 type Status = Partial<Metadata> & { projectKey: string; accessGranted: boolean; unavailable?: boolean; message?: string }
-const names: Record<string, string> = { irritrack: 'IrriTrack', railgrid: 'RailGrid', 'v-drive': 'Drive', powertrack: 'PowerTrack', 'solar-energy': 'Solar Energy' }
+const names: Record<string, string> = { irritrack: 'IrriTrack', railgrid: 'RailGrid', 'v-drive': 'Drive', powertrack: 'PowerTrack', 'solar-energy': 'Solar Energy', 'cetp-pali': 'CETP Pali' }
 const message = (error: unknown) => error instanceof Error ? error.message : 'The request failed. Refresh account status before retrying.'
 
 export function ProjectAccounts({ people, onChanged }: { people: Person[]; onChanged: () => Promise<void> }) {
