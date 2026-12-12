@@ -1,5 +1,6 @@
 import type { Dispatch, FormEvent, SetStateAction } from 'react'
 import type { LoginChallenge } from '../auth'
+import type { BackdropSlide } from './backdropSlides'
 
 export type LoginStep = 'credentials' | 'otp' | 'success'
 
@@ -19,6 +20,7 @@ export type LoginScreenProps = {
   busy: boolean
   error: string
   setError: Dispatch<SetStateAction<string>>
+  backdropSlides: readonly BackdropSlide[]
   activeBackdrop: number
   setActiveBackdrop: Dispatch<SetStateAction<number>>
   reduceMotion: boolean

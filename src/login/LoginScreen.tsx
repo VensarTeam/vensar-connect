@@ -5,7 +5,6 @@ import vensarLogo from '../assets/vensar-logo.png'
 import vensarOffice from '../assets/vensar-office.webp'
 import { ConnectionSymbol } from '../ConnectionSymbol'
 import { Tagline } from '../Tagline'
-import { backdropSlides } from './backdropSlides'
 import type { LoginScreenProps } from './types'
 import '../App.css'
 import './LoginScreen.css'
@@ -19,7 +18,7 @@ function countdownLabel(seconds: number): string {
 export function LoginScreen({
   step, mobile, setMobile, password, setPassword, showPassword, setShowPassword,
   code, setCode, challenge, resendSeconds, otpSeconds, busy, error, setError,
-  activeBackdrop, setActiveBackdrop, reduceMotion,
+  backdropSlides, activeBackdrop, setActiveBackdrop, reduceMotion,
   onCredentials: handleCredentials, onVerify: handleVerify,
   onResend: handleResend, onBack: returnToCredentials,
 }: LoginScreenProps) {

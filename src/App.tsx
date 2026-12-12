@@ -3,7 +3,7 @@ import { AnimatePresence, useReducedMotion } from 'motion/react'
 import { AuthApiError, SESSION_EXPIRED_EVENT, currentUser, heartbeat, resendLoginCode, signOut, startLogin, verifyLogin, type AuthenticatedUser, type LoginChallenge } from './auth'
 import { LoginScreen } from './login/LoginScreen'
 import type { LoginStep } from './login/types'
-import { backdropSlides } from './login/backdropSlides'
+import { shuffleBackdropSlides } from './login/backdropSlides'
 import { ProjectsPage } from './ProjectsPage'
 import { ControlPanel } from './ControlPanel'
 import './AppTransitions.css'
@@ -34,6 +34,7 @@ function App() {
   const [userId, setUserId] = useState<string>()
   const [userRole, setUserRole] = useState<AuthenticatedUser['role'] | null>(null)
   const [activeBackdrop, setActiveBackdrop] = useState(0)
+  const [backdropSlides] = useState(shuffleBackdropSlides)
   const reduceMotion = useReducedMotion()
 
   const clearSession = useCallback((message = '') => {
@@ -119,12 +120,12 @@ function App() {
       if (!document.hidden) setActiveBackdrop((index) => (index + 1) % backdropSlides.length)
     }, 7500)
     return () => window.clearInterval(timer)
-  }, [reduceMotion, step])
+  }, [backdropSlides, reduceMotion, step])
 
   useEffect(() => {
     const nextImage = new Image()
     nextImage.src = backdropSlides[(activeBackdrop + 1) % backdropSlides.length].image
-  }, [activeBackdrop])
+  }, [activeBackdrop, backdropSlides])
 
   useEffect(() => {
     if (step !== 'otp' || !challenge) return
@@ -298,7 +299,7 @@ function App() {
               code={code} setCode={setCode}
               challenge={challenge} resendSeconds={resendSeconds} otpSeconds={otpSeconds}
               busy={busy} error={error} setError={setError}
-              activeBackdrop={activeBackdrop} setActiveBackdrop={setActiveBackdrop}
+              backdropSlides={backdropSlides} activeBackdrop={activeBackdrop} setActiveBackdrop={setActiveBackdrop}
               reduceMotion={Boolean(reduceMotion)}
               onCredentials={handleCredentials} onVerify={handleVerify}
               onResend={handleResend} onBack={returnToCredentials}

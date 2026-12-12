@@ -5,7 +5,9 @@ import foundationSite from '../assets/login-foundation-site.jpeg'
 import mountainSite from '../assets/login-mountain-site.webp'
 import miningFleet from '../assets/login-mining-fleet.webp'
 
-export const backdropSlides = [
+export type BackdropSlide = { image: string; label: string }
+
+const backdropSlides: BackdropSlide[] = [
   { image: waterworks, label: 'Water infrastructure' },
   { image: metroTunnel, label: 'Tunnels & Roads' },
   { image: railTunnel, label: 'Tunnels & Metro' },
@@ -13,3 +15,14 @@ export const backdropSlides = [
   { image: mountainSite, label: 'Railways work' },
   { image: miningFleet, label: 'Mining operations' },
 ]
+
+export function shuffleBackdropSlides(): BackdropSlide[] {
+  const shuffled = [...backdropSlides]
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(Math.random() * (index + 1))
+    const slide = shuffled[index]
+    shuffled[index] = shuffled[swapIndex]
+    shuffled[swapIndex] = slide
+  }
+  return shuffled
+}
