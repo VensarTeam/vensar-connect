@@ -79,6 +79,7 @@
 .projects-card-violet .projects-card-media { background-position: 50% 82%; }
 .projects-card-power .projects-card-media { background-position: 100% 82%; }
 .projects-card-fleet .projects-card-media { background-image: url('./assets/login-mining-fleet.webp'); background-size: cover; background-position: center 58%; }
+.projects-card-mining .projects-card-media { background-image: url('./assets/mines-track-quarry.jpg'); background-size: cover; background-position: right center; }
 .projects-card-custom { --service-accent: #55768a; --card-surface: #e9f0f2; --card-mid: #e9f0f2d9; }
 .projects-card-custom .projects-card-media { background-image: linear-gradient(130deg, #b3d0dc, #517890); background-size: cover; }
 .projects-wordmark-external { max-width: 190px; }
@@ -91,6 +92,7 @@
 .projects-card-violet { --service-accent: #637b8a; --card-surface: #e9eaeb; --card-mid: #e9eaebd9; }
 .projects-card-power { --service-accent: #20286b; --card-surface: #e5ebed; --card-mid: #e5ebedd9; }
 .projects-card-fleet { --service-accent: #a84c26; --card-surface: #e8edf0; --card-mid: #e8edf0d9; }
+.projects-card-mining { --service-accent: #425e47; --card-surface: #e8ede6; --card-mid: #e8ede6d9; }
 .projects-card-icon { position: absolute; top: 16px; left: 18px; z-index: 2; display: grid; place-items: center; width: 39px; height: 39px; border: 1px solid #ffffffab; border-radius: 12px; background: color-mix(in srgb, var(--card-surface) 58%, white); color: var(--service-accent); box-shadow: 0 5px 15px #10223612, inset 0 1px #fff; backdrop-filter: blur(12px); transition: transform .24s ease; }
 .projects-card:hover .projects-card-icon { transform: scale(1.06) rotate(-3deg); }
 .projects-card-copy { position: relative; z-index: 2; display: grid; grid-template-rows: 14px 34px auto; row-gap: 4px; min-width: 0; max-width: 58%; }
@@ -106,6 +108,8 @@
 .projects-wordmark-powertrack img { width: 200px; transform: translate(-4px, -16px); }
 .projects-wordmark-fleet { position: relative; display: block; width: 165px; height: 27px; overflow: hidden; }
 .projects-wordmark-fleet img { position: absolute; top: -33px; left: -10px; width: 190px; max-width: none; }
+.projects-wordmark-mining { width: 208px; }
+.projects-wordmark-mining img { width: 100%; transform: translate(-1.6%, 6.5%); }
 .projects-wordmark-vdrive { gap: 5px; width: auto; height: 32px; color: #0b2a62; font-family: Georgia, 'Times New Roman', serif; font-size: 29px; font-weight: 700; letter-spacing: -.045em; line-height: 1; white-space: nowrap; }
 .projects-wordmark-vdrive-icon { position: relative; flex: none; display: block; width: 44px; height: 28px; overflow: hidden; }
 .projects-wordmark-vdrive-icon img { position: absolute; top: -23px; left: -13px; width: 145px; max-width: none; }
@@ -135,6 +139,7 @@
 .projects-dialog-visual { position: relative; isolation: isolate; height: 153px; overflow: hidden; background: var(--card-surface); }
 .projects-dialog-visual .projects-card-media { filter: saturate(.85) contrast(1.01); background-size: 300% auto; }
 .projects-dialog-visual.projects-card-fleet .projects-card-media { background-size: cover; background-position: center 58%; }
+.projects-dialog-visual.projects-card-mining .projects-card-media { background-size: cover; }
 .projects-dialog-visual-wash { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--card-surface) 0%, var(--card-mid) 39%, #ffffff20 100%); }
 .projects-dialog-visual-kicker { position: absolute; top: 22px; left: 24px; z-index: 2; color: #5b7283; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
 .projects-dialog-visual-wordmark { position: absolute; bottom: 18px; left: 24px; z-index: 2; display: inline-flex; align-items: center; min-height: 43px; max-width: calc(100% - 48px); padding: 5px 12px; border: 1px solid #ffffffc9; border-radius: 11px; background: #ffffffe3; box-shadow: 0 7px 20px #17344b1b; backdrop-filter: blur(12px); }
@@ -146,6 +151,7 @@
 .projects-dialog-visual-wordmark .projects-wordmark-powertrack img { width: 230px; transform: translate(-5px, -18px); }
 .projects-dialog-visual-wordmark .projects-wordmark-fleet { width: 195px; height: 32px; }
 .projects-dialog-visual-wordmark .projects-wordmark-fleet img { top: -40px; left: -12px; width: 225px; }
+.projects-dialog-visual-wordmark .projects-wordmark-mining { width: 240px; height: 34px; }
 .projects-dialog-visual-wordmark .projects-wordmark-vdrive { height: 36px; font-size: 33px; }
 .projects-dialog-visual-wordmark .projects-wordmark-vdrive-icon { width: 50px; height: 32px; }
 .projects-dialog-visual-wordmark .projects-wordmark-vdrive-icon img { top: -26px; left: -15px; width: 164px; }

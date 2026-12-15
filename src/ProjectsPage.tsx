@@ -9,6 +9,7 @@ import {
   Factory,
   HardDrive,
   LogOut,
+  Pickaxe,
   Settings2,
   Search,
   Sun,
@@ -25,6 +26,7 @@ import irritrackLogo from './assets/irritrack-logo.webp'
 import railgridLogo from './assets/railgrid-logo.png'
 import powertrackLogo from './assets/powertrack-logo-railgrid-style.png'
 import fleetOnLogo from './assets/fleeton-logo-transparent.png'
+import minesTrackLogo from './assets/mines-track-logo.png'
 import vDriveBrandArt from './assets/vdrive-by-vensar-splash11.png'
 import { ConnectionSymbol } from './ConnectionSymbol'
 import { Tagline } from './Tagline'
@@ -73,9 +75,10 @@ const services: ProjectService[] = [
   { name: 'PowerTrack', key: 'powertrack', category: 'POWER & ENERGY', description: 'Power and energy projects.', url: projectUrl(import.meta.env.VITE_POWERTRACK_URL), tone: 'power', icon: Zap },
   { name: 'CETP Pali', key: 'cetp-pali', category: 'TREATMENT', description: 'The Pali treatment project.', url: projectUrl(import.meta.env.VITE_CETP_PALI_URL), tone: 'copper', icon: Factory },
   { name: 'FleetOn', key: 'fleet-on', category: 'FLEET MANAGEMENT', description: 'Vehicle assets management.', launchStatus: 'in_progress', tone: 'fleet', icon: Truck },
+  { name: 'Mines Track', key: 'mines-track', category: 'MINING', description: 'Mining operations and site tracking.', keywords: 'MinesTrack', launchStatus: 'in_progress', tone: 'mining', icon: Pickaxe },
 ]
 
-const fleetOnService = services.find((service) => service.key === 'fleet-on')!
+const upcomingServices = services.filter((service) => service.launchStatus === 'in_progress')
 
 type ActiveDialog = { type: 'signOut' } | { type: 'project'; service: ProjectService }
 
@@ -91,6 +94,9 @@ function ProjectWordmark({ service }: { service: ProjectService }) {
   }
   if (service.key === 'fleet-on') {
     return <span className="projects-wordmark projects-wordmark-fleet"><img src={fleetOnLogo} alt="FleetOn" /></span>
+  }
+  if (service.key === 'mines-track') {
+    return <span className="projects-wordmark projects-wordmark-mining"><img src={minesTrackLogo} alt="Mines Track" /></span>
   }
   if (service.key === 'v-drive') {
     return <span className="projects-wordmark projects-wordmark-vdrive" aria-label="V Drive"><span className="projects-wordmark-vdrive-icon" aria-hidden="true"><img src={vDriveBrandArt} alt="" /></span><span aria-hidden="true">DRIVE</span></span>
@@ -145,7 +151,7 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
   const normalizedQuery = query.trim().toLowerCase()
   const visibleServices = Array.from(directory.values()).map((project): ProjectService => {
     const existing = services.find((service) => service.key === project.project_key)
-    const inProgress = project.project_key === 'fleet-on'
+    const inProgress = existing?.launchStatus === 'in_progress'
     return {
       ...(existing || {
         key: project.project_key, tone: 'custom', icon: BriefcaseBusiness,
@@ -155,14 +161,17 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
       launchStatus: inProgress ? 'in_progress' as const : project.launch_status,
       category: project.category?.toUpperCase() || existing?.category || 'WORKSPACE',
       description: (project.project_key === 'v-drive' && project.description === 'A connected place for your work.') ||
-        (inProgress && ['Fleet operations platform under development.', 'Vehicle and asset management platform.'].includes(project.description || ''))
+        (project.project_key === 'fleet-on' && ['Fleet operations platform under development.', 'Vehicle and asset management platform.'].includes(project.description || ''))
         ? existing?.description || 'Project workspace.'
         : project.description || existing?.description || 'Project workspace.',
       url: inProgress ? undefined : projectUrl(project.project_url || undefined),
       logoUrl: projectUrl(project.logo_url || undefined),
       backgroundImageUrl: projectUrl(project.background_image_url || undefined),
     }
-  }).concat(!directoryLoading && !directoryError && !directory.has('fleet-on') ? [fleetOnService] : [])
+  })
+  if (!directoryLoading && !directoryError) {
+    visibleServices.push(...upcomingServices.filter((service) => !directory.has(service.key)))
+  }
   const matchingServices = visibleServices
     .map((service, index) => ({ service, index }))
     .filter(({ service }) => !normalizedQuery || [service.name, service.category, service.description, service.keywords ?? '']
@@ -465,7 +474,7 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
                       <p id="projects-dialog-description">{activeDialog.service.description}</p>
                       {!activeDialog.service.url && <p id="project-launch-status" className="projects-dialog-note" role="status">{
                         activeDialog.service.launchStatus === 'in_progress'
-                          ? 'The FleetOn website is under development. It will be available here when it is ready.'
+                          ? `The ${activeDialog.service.name} website is under development. It will be available here when it is ready.`
                           : activeDialog.service.launchStatus === 'sso_not_configured'
                           ? 'Single sign-on setup is incomplete for this workspace.'
                           : activeDialog.service.launchStatus === 'url_not_configured'

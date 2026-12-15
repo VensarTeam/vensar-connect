@@ -262,8 +262,10 @@
 
 .login-page--default .brand-message h1 {
   color: #fff;
-  font-size: clamp(31px, 3vw, 39px);
-  line-height: 1.08;
+  font-size: clamp(30px, 2.8vw, 37px);
+  line-height: 1.12;
+  letter-spacing: .02em;
+  text-wrap: balance;
 }
 
 .login-page--default .brand-message {
@@ -272,6 +274,13 @@
   flex-direction: column;
   justify-content: center;
   min-height: 0;
+}
+
+@media (min-width: 701px) {
+  .login-page--default .brand-message {
+    position: relative;
+    inset-block-start: clamp(-58px, -6.5svh, -39px);
+  }
 }
 
 .login-page--default .brand-message h1 em {

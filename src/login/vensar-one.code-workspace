@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "../.."
+		},
+		{
+			"path": "../../../../Backends/vensar-connect-backend"
+		}
+	],
+	"settings": {}
+}
