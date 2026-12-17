@@ -79,7 +79,7 @@ function projectLaunchUrl(service: ProjectService): string | undefined {
 }
 
 function projectEntryUrl(service: ProjectService): string {
-  if (service.key === 'irritrack' && service.url) return new URL('/connect/launch', service.url).href
+  if ((service.key === 'irritrack' || service.key === 'railgrid') && service.url) return new URL('/connect/launch', service.url).href
   const destination = new URL('/', window.location.origin)
   destination.searchParams.set('launch', service.key)
   return destination.href
