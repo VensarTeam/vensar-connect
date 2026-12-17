@@ -78,11 +78,12 @@ function projectLaunchUrl(service: ProjectService): string | undefined {
   return destination.href
 }
 
-function projectEntryUrl(service: ProjectService): string {
-  if ((service.key === 'irritrack' || service.key === 'railgrid') && service.url) return new URL('/connect/launch', service.url).href
-  const destination = new URL('/', window.location.origin)
-  destination.searchParams.set('launch', service.key)
-  return destination.href
+function projectEntryUrl(service: ProjectService): string | undefined {
+  const launchPages = ['irritrack', 'railgrid', 'v-drive', 'powertrack', 'cetp-pali']
+  if (launchPages.includes(service.key) && projectLaunchUrl(service)) {
+    return new URL('/connect/launch', service.url).href
+  }
+  return undefined
 }
 
 const services: ProjectService[] = [
@@ -414,7 +415,7 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
           <div className="projects-grid">
             {matchingServices.map(({ service, index }) => {
               const Icon = service.icon
-              const launchUrl = projectLaunchUrl(service) ? projectEntryUrl(service) : undefined
+              const launchUrl = projectEntryUrl(service)
               return (
                 <motion.article
                   className={`projects-card projects-card-${service.tone}`}
