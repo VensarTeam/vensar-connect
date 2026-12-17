@@ -4,11 +4,13 @@ import { AnimatePresence, motion } from 'motion/react'
 import {
   ArrowUpRight,
   BriefcaseBusiness,
+  Route,
   ChevronDown,
   Clock3,
   Factory,
   HardDrive,
   LogOut,
+  Power,
   Pickaxe,
   Settings2,
   Search,
@@ -27,6 +29,8 @@ import railgridLogo from './assets/railgrid-logo.png'
 import powertrackLogo from './assets/powertrack-logo-railgrid-style.png'
 import fleetOnLogo from './assets/fleeton-logo-transparent.png'
 import minesTrackLogo from './assets/mines-track-logo.png'
+import roadLinkLogo from './assets/roadlink-logo.png'
+import roadLinkIcon from './assets/roadlink-icon.png'
 import vDriveBrandArt from './assets/vdrive-by-vensar-splash11.png'
 import { ConnectionSymbol } from './ConnectionSymbol'
 import { Tagline } from './Tagline'
@@ -67,6 +71,20 @@ function projectUrl(value: string | undefined): string | undefined {
   }
 }
 
+function projectLaunchUrl(service: ProjectService): string | undefined {
+  if (!service.url || service.launchStatus === 'in_progress') return undefined
+  const destination = new URL('/connect/start', service.url)
+  destination.searchParams.set('projectKey', service.key)
+  return destination.href
+}
+
+function projectEntryUrl(service: ProjectService): string {
+  if (service.key === 'irritrack' && service.url) return new URL('/connect/launch', service.url).href
+  const destination = new URL('/', window.location.origin)
+  destination.searchParams.set('launch', service.key)
+  return destination.href
+}
+
 const services: ProjectService[] = [
   { name: 'IrriTrack', key: 'irritrack', category: 'WATER & IRRIGATION', description: 'Water and irrigation projects.', url: projectUrl(import.meta.env.VITE_IRRITRACK_URL), tone: 'water', icon: Waves },
   { name: 'RailGrid', key: 'railgrid', category: 'RAILWAYS', description: 'Rail and metro workspaces.', keywords: 'Vande Bharat train railway', url: projectUrl(import.meta.env.VITE_RAILGRID_URL), tone: 'rail', icon: TrainFront },
@@ -76,6 +94,7 @@ const services: ProjectService[] = [
   { name: 'CETP Pali', key: 'cetp-pali', category: 'TREATMENT', description: 'The Pali treatment project.', url: projectUrl(import.meta.env.VITE_CETP_PALI_URL), tone: 'copper', icon: Factory },
   { name: 'FleetOn', key: 'fleet-on', category: 'FLEET MANAGEMENT', description: 'Vehicle assets management.', launchStatus: 'in_progress', tone: 'fleet', icon: Truck },
   { name: 'Mines Track', key: 'mines-track', category: 'MINING', description: 'Mining operations and site tracking.', keywords: 'MinesTrack', launchStatus: 'in_progress', tone: 'mining', icon: Pickaxe },
+  { name: 'RoadLink', key: 'roadlink', category: 'ROADS', description: 'Roads and highways projects.', url: projectUrl('https://roads.vensar.in'), launchStatus: 'in_progress', tone: 'roads', icon: Route },
 ]
 
 const upcomingServices = services.filter((service) => service.launchStatus === 'in_progress')
@@ -97,6 +116,9 @@ function ProjectWordmark({ service }: { service: ProjectService }) {
   }
   if (service.key === 'mines-track') {
     return <span className="projects-wordmark projects-wordmark-mining"><img src={minesTrackLogo} alt="Mines Track" /></span>
+  }
+  if (service.key === 'roadlink') {
+    return <span className="projects-wordmark projects-wordmark-roads"><img src={roadLinkLogo} alt="RoadLink" /></span>
   }
   if (service.key === 'v-drive') {
     return <span className="projects-wordmark projects-wordmark-vdrive" aria-label="V Drive"><span className="projects-wordmark-vdrive-icon" aria-hidden="true"><img src={vDriveBrandArt} alt="" /></span><span aria-hidden="true">DRIVE</span></span>
@@ -236,9 +258,9 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
     setDialogError('')
     setDialogBusy(true)
     try {
-      const destination = new URL('/connect/start', service.url)
-      destination.searchParams.set('projectKey', service.key)
-      window.location.assign(destination.href)
+      const destination = projectLaunchUrl(service)
+      if (!destination) return
+      window.location.assign(destination)
     } catch (error) {
       setDialogError(error instanceof Error ? error.message : 'Could not open this project.')
       setDialogBusy(false)
@@ -316,6 +338,7 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
               )}
             </AnimatePresence>
           </div>
+          <button className="projects-header-signout" type="button" aria-label="Sign out" title="Sign out" onClick={(event) => { returnFocusRef.current = event.currentTarget; setActiveDialog({ type: 'signOut' }) }}><Power size={18} strokeWidth={1.8} aria-hidden="true" /></button>
         </header>
 
         <motion.section
@@ -391,6 +414,7 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
           <div className="projects-grid">
             {matchingServices.map(({ service, index }) => {
               const Icon = service.icon
+              const launchUrl = projectLaunchUrl(service) ? projectEntryUrl(service) : undefined
               return (
                 <motion.article
                   className={`projects-card projects-card-${service.tone}`}
@@ -401,7 +425,7 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
                   transition={{ duration: reduceMotion ? 0 : .56, delay: reduceMotion || normalizedQuery ? 0 : .24 + index * .07, ease: [.22, 1, .36, 1] }}
                 >
                   <span className="projects-card-media" style={service.backgroundImageUrl ? { backgroundImage: `url("${service.backgroundImageUrl}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined} aria-hidden="true" />
-                  <span className="projects-card-icon"><Icon size={24} strokeWidth={1.75} aria-hidden="true" /></span>
+                  <span className="projects-card-icon">{service.key === 'roadlink' ? <img src={roadLinkIcon} alt="" /> : <Icon size={24} strokeWidth={1.75} aria-hidden="true" />}</span>
                   <div className="projects-card-copy">
                     <span className="projects-card-category">{service.category}</span>
                     <h3><ProjectWordmark service={service} /></h3>
@@ -409,13 +433,25 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
                   </div>
                   <span className="projects-card-index">0{index + 1}</span>
                   <span className={`projects-card-open${service.launchStatus === 'in_progress' ? ' projects-card-open-progress' : ''}`} aria-hidden="true">{service.launchStatus === 'in_progress' ? <>In progress <Clock3 size={14} strokeWidth={1.9} /></> : <>Explore <ArrowUpRight size={14} strokeWidth={1.9} /></>}</span>
-                  <button
-                    className="projects-card-action"
-                    type="button"
-                    aria-label={service.launchStatus === 'in_progress' ? `View ${service.name} progress` : `Explore ${service.name}`}
-                    aria-haspopup="dialog"
-                    onClick={(event) => { returnFocusRef.current = event.currentTarget; setActiveDialog({ type: 'project', service }) }}
-                  />
+                  {launchUrl ? (
+                    <a
+                      className="projects-card-action"
+                      href={launchUrl}
+                      aria-label={`Open ${service.name}`}
+                      onContextMenu={(event) => {
+                        event.preventDefault()
+                        window.open(launchUrl, '_blank', 'noopener,noreferrer')
+                      }}
+                    />
+                  ) : (
+                    <button
+                      className="projects-card-action"
+                      type="button"
+                      aria-label={service.launchStatus === 'in_progress' ? `View ${service.name} progress` : `Explore ${service.name}`}
+                      aria-haspopup="dialog"
+                      onClick={(event) => { returnFocusRef.current = event.currentTarget; setActiveDialog({ type: 'project', service }) }}
+                    />
+                  )}
                 </motion.article>
               )
             })}

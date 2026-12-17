@@ -1,0 +1,5 @@
+.project-launch-content { display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+.project-launch-content .back-button { align-self: flex-start; text-decoration: none; }
+.project-launch-button { display: inline-flex; align-items: center; justify-content: space-between; text-decoration: none; }
+.project-launch-unavailable { color: #687a86; font-size: 14px; }
+.project-launch-preview img { object-position: center; }

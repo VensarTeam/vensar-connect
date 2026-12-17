@@ -5,6 +5,7 @@ import { LoginScreen } from './login/LoginScreen'
 import type { LoginStep } from './login/types'
 import { shuffleBackdropSlides } from './login/backdropSlides'
 import { ProjectsPage } from './ProjectsPage'
+import { ProjectLaunchPage } from './ProjectLaunchPage'
 import { ControlPanel } from './ControlPanel'
 import './AppTransitions.css'
 
@@ -15,6 +16,8 @@ function errorText(error: unknown): string {
 }
 
 function App() {
+  const signingOutFromProject = new URLSearchParams(window.location.search).has('signout')
+  const launchProjectKey = new URLSearchParams(window.location.search).get('launch')
   const operation = useRef(false)
   const sessionChannel = useRef<BroadcastChannel | null>(null)
   const [sessionCheck, setSessionCheck] = useState<'checking' | 'ready' | 'unavailable'>('checking')
@@ -53,13 +56,23 @@ function App() {
 
   useEffect(() => {
     let active = true
+    if (signingOutFromProject) {
+      void signOut().then(() => {
+        if (!active) return
+        clearSession()
+        sessionChannel.current?.postMessage('signed-out')
+        window.history.replaceState(null, '', '/')
+        setSessionCheck('ready')
+      }).catch(() => { if (active) setSessionCheck('unavailable') })
+      return () => { active = false }
+    }
     void currentUser().then(user => {
       if (!active) return
       if (user) applyUser(user)
       setSessionCheck('ready')
     }).catch(() => { if (active) setSessionCheck('unavailable') })
     return () => { active = false }
-  }, [applyUser])
+  }, [applyUser, clearSession, signingOutFromProject])
 
   async function retrySession() {
     setSessionCheck('checking')
@@ -146,8 +159,8 @@ function App() {
   }, [step, reduceMotion])
 
   useEffect(() => {
-    document.title = step === 'control' ? 'Control panel | Vensar Connect' : step === 'dashboard' ? 'Projects & Services | Vensar Connect' : 'Sign in | Vensar Connect'
-  }, [step])
+    document.title = step === 'control' ? 'Control panel | Vensar Connect' : step === 'dashboard' ? (launchProjectKey ? 'Open project | Vensar Connect' : 'Projects & Services | Vensar Connect') : 'Sign in | Vensar Connect'
+  }, [step, launchProjectKey])
 
   useEffect(() => {
     if (step !== 'dashboard' && step !== 'control') return
@@ -284,7 +297,7 @@ function App() {
       <div className="app-stage">
         <AnimatePresence mode="sync" initial={false}>
           {step === 'dashboard' ? (
-            <ProjectsPage key="projects" userName={userName} userRole={userRole} onOpenControlPanel={() => setStep('control')} onSignOut={handleSignOut} reduceMotion={Boolean(reduceMotion)} />
+            launchProjectKey ? <ProjectLaunchPage key={launchProjectKey} projectKey={launchProjectKey} /> : <ProjectsPage key="projects" userName={userName} userRole={userRole} onOpenControlPanel={() => setStep('control')} onSignOut={handleSignOut} reduceMotion={Boolean(reduceMotion)} />
           ) : step === 'control' ? (
             userRole === 'admin' || userRole === 'developer'
               ? <ControlPanel key="control" userId={userId} userName={userName} role={userRole} onBack={() => setStep('dashboard')} onSignOut={handleSignOut} />

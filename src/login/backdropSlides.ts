@@ -4,6 +4,7 @@ import railTunnel from '../assets/login-rail-tunnel.webp'
 import foundationSite from '../assets/login-foundation-site.jpeg'
 import mountainSite from '../assets/login-mountain-site.webp'
 import miningFleet from '../assets/login-mining-fleet.webp'
+import substationTransmission from '../assets/login-substation-transmission.jpeg'
 
 export type BackdropSlide = { image: string; label: string }
 
@@ -14,6 +15,7 @@ const backdropSlides: BackdropSlide[] = [
   { image: foundationSite, label: 'Foundation construction site' },
   { image: mountainSite, label: 'Railways work' },
   { image: miningFleet, label: 'Mining operations' },
+  { image: substationTransmission, label: 'Electricals' },
 ]
 
 export function shuffleBackdropSlides(): BackdropSlide[] {
