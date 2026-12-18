@@ -123,9 +123,9 @@
 .projects-wordmark-vdrive-icon img { position: absolute; top: -23px; left: -13px; width: 145px; max-width: none; }
 .projects-wordmark-text { gap: 0; color: #263b4d; font-size: 22px; font-weight: 780; letter-spacing: -.065em; line-height: 1; white-space: nowrap; }
 .projects-wordmark-text > span { color: var(--service-accent); }
-.projects-card-solar .projects-wordmark-text,
 .projects-card-copper .projects-wordmark-text { color: #20286b; font-family: Georgia, 'Times New Roman', serif; font-size: 25px; font-weight: 700; letter-spacing: -.055em; }
-.projects-wordmark-solar > span { margin-left: .22em; color: #2a9d46; }
+.projects-wordmark-solar { width: min(190px, 100%); height: 30px; }
+.projects-wordmark-solar img { width: 100%; height: 100%; object-fit: contain; object-position: left center; }
 .projects-card-copy p { margin: 0; color: #687a86; font-size: 12px; line-height: 1.35; }
 .projects-card-index { position: absolute; top: 16px; right: 17px; z-index: 2; padding: 6px 8px; border: 1px solid #ffffffc4; border-radius: 9px; background: #ffffffc9; color: #29445a; font-size: 10px; font-weight: 760; box-shadow: 0 4px 12px #10223618; backdrop-filter: blur(12px); }
 .projects-card-open { position: absolute; right: 17px; bottom: 15px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 6px 8px; border: 1px solid #ffffffb8; border-radius: 8px; background: #ffffffe3; color: #34536a; box-shadow: 0 5px 14px #162e411d; font-size: 10px; font-weight: 740; backdrop-filter: blur(12px); transition: transform .25s ease, background .25s ease; }

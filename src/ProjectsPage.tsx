@@ -31,6 +31,7 @@ import fleetOnLogo from './assets/fleeton-logo-transparent.png'
 import minesTrackLogo from './assets/mines-track-logo.png'
 import roadLinkLogo from './assets/roadlink-logo.png'
 import roadLinkIcon from './assets/roadlink-icon.png'
+import solarEnergyLogo from './assets/solar-energy-logo-transparent.png'
 import vDriveBrandArt from './assets/vdrive-by-vensar-splash11.png'
 import { ConnectionSymbol } from './ConnectionSymbol'
 import { Tagline } from './Tagline'
@@ -79,7 +80,7 @@ function projectLaunchUrl(service: ProjectService): string | undefined {
 }
 
 function projectEntryUrl(service: ProjectService): string | undefined {
-  const launchPages = ['irritrack', 'railgrid', 'v-drive', 'powertrack', 'cetp-pali']
+  const launchPages = ['irritrack', 'railgrid', 'solar-energy', 'v-drive', 'powertrack', 'cetp-pali']
   if (launchPages.includes(service.key) && projectLaunchUrl(service)) {
     return new URL('/connect/launch', service.url).href
   }
@@ -89,7 +90,7 @@ function projectEntryUrl(service: ProjectService): string | undefined {
 const services: ProjectService[] = [
   { name: 'IrriTrack', key: 'irritrack', category: 'WATER & IRRIGATION', description: 'Water and irrigation projects.', url: projectUrl(import.meta.env.VITE_IRRITRACK_URL), tone: 'water', icon: Waves },
   { name: 'RailGrid', key: 'railgrid', category: 'RAILWAYS', description: 'Rail and metro workspaces.', keywords: 'Vande Bharat train railway', url: projectUrl(import.meta.env.VITE_RAILGRID_URL), tone: 'rail', icon: TrainFront },
-  { name: 'Solar Energy', key: 'solar-energy', category: 'RENEWABLE ENERGY', description: 'Solar energy projects.', url: projectUrl(import.meta.env.VITE_SOLAR_ENERGY_URL), tone: 'solar', icon: Sun },
+  { name: 'Solar Energy', key: 'solar-energy', category: 'RENEWABLE ENERGY', description: 'Solar energy projects.', url: projectUrl(import.meta.env.VITE_SOLAR_ENERGY_URL || 'https://solar-energy.vensar.in'), tone: 'solar', icon: Sun },
   { name: 'V Drive', key: 'v-drive', category: 'SHARED WORKSPACE', description: 'Cloud storage for your work.', url: projectUrl(import.meta.env.VITE_V_DRIVE_URL), tone: 'violet', icon: HardDrive },
   { name: 'PowerTrack', key: 'powertrack', category: 'POWER & ENERGY', description: 'Power and energy projects.', url: projectUrl(import.meta.env.VITE_POWERTRACK_URL), tone: 'power', icon: Zap },
   { name: 'CETP Pali', key: 'cetp-pali', category: 'TREATMENT', description: 'The Pali treatment project.', url: projectUrl(import.meta.env.VITE_CETP_PALI_URL), tone: 'copper', icon: Factory },
@@ -125,7 +126,7 @@ function ProjectWordmark({ service }: { service: ProjectService }) {
     return <span className="projects-wordmark projects-wordmark-vdrive" aria-label="V Drive"><span className="projects-wordmark-vdrive-icon" aria-hidden="true"><img src={vDriveBrandArt} alt="" /></span><span aria-hidden="true">DRIVE</span></span>
   }
   if (service.key === 'solar-energy') {
-    return <span className="projects-wordmark projects-wordmark-text projects-wordmark-solar" aria-label="Solar Energy">SOLAR<span aria-hidden="true">ENERGY</span></span>
+    return <span className="projects-wordmark projects-wordmark-solar"><img src={solarEnergyLogo} alt="Solar Energy" /></span>
   }
   if (service.logoUrl) return <ExternalProjectWordmark service={service} />
   return <ProjectTextWordmark name={service.name} />
