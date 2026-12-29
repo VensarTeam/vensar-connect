@@ -87,7 +87,7 @@ function projectLaunchUrl(service: ProjectService): string | undefined {
 }
 
 function projectEntryUrl(service: ProjectService): string | undefined {
-  const launchPages = ['irritrack', 'railgrid', 'solar-energy', 'v-drive', 'powertrack', 'cetp-pali']
+  const launchPages = ['irritrack', 'railgrid', 'solar-energy', 'v-drive', 'powertrack', 'cetp-pali', 'fleet-on']
   if (launchPages.includes(service.key) && projectLaunchUrl(service)) {
     return new URL('/connect/launch', service.url).href
   }
