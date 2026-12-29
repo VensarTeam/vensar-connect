@@ -81,15 +81,17 @@
 .projects-card-solar .projects-card-media { background-position: 0% 82%; }
 .projects-card-violet .projects-card-media { background-position: 50% 82%; }
 .projects-card-power .projects-card-media { background-position: 100% 82%; }
-.projects-card-fleet .projects-card-media { background-image: url('./assets/login-mining-fleet.webp'); background-size: cover; background-position: center 58%; }
+.projects-card-fleet .projects-card-media { background-image: url('./assets/fleettrack-trucks.webp'); background-size: cover; background-position: center; }
 .projects-card-mining .projects-card-media { background-image: url('./assets/mines-track-quarry.jpg'); background-size: cover; background-position: right center; }
 .projects-card-roads .projects-card-media { background-image: url('./assets/roadlink-construction.png'); background-size: cover; background-position: center 53%; }
 .projects-card-hydro .projects-card-media { background-image: url('./assets/hydrotrack-dam.webp'); background-size: cover; background-position: center; }
+/* All three trucks fit the width; the plain ground below them fills the card height. */
+.projects-card.projects-card-fleet .projects-card-media { left: 38%; background-position: 50% 0%; }
 /* These photos have their subject near the middle or left, so start them beside the wordmark. */
 .projects-card.projects-card-hydro .projects-card-media { left: 40%; background-position: 17% 50%; }
 .projects-card.projects-card-supply .projects-card-media { left: 40%; background-position: 80% 50%; }
 .projects-card.projects-card-tunnel .projects-card-media { left: 40%; background-position: 50% 12%; }
-.projects-card.projects-card-hydro::after, .projects-card.projects-card-supply::after, .projects-card.projects-card-tunnel::after { background: linear-gradient(90deg, var(--card-surface) 0%, var(--card-surface) 40%, var(--card-mid) 53%, #ffffff00 70%); }
+.projects-card.projects-card-fleet::after, .projects-card.projects-card-hydro::after, .projects-card.projects-card-supply::after, .projects-card.projects-card-tunnel::after { background: linear-gradient(90deg, var(--card-surface) 0%, var(--card-surface) 40%, var(--card-mid) 53%, #ffffff00 70%); }
 .projects-card-supply .projects-card-media { background-image: url('./assets/watertrack-supply.webp'); background-size: cover; background-position: center; }
 .projects-card-tunnel .projects-card-media { background-image: url('./assets/tunneltrack-portal.webp'); background-size: cover; background-position: center 45%; }
 .projects-card-custom { --service-accent: #55768a; --card-surface: #e9f0f2; --card-mid: #e9f0f2d9; }
@@ -151,7 +153,7 @@
 .projects-dialog { position: relative; width: min(100%, 440px); overflow: hidden; border: 1px solid #ffffffdc; border-radius: 22px; background: #f8faf9; color: #293c4e; box-shadow: 0 28px 80px #10263855, 0 5px 18px #10263825, inset 0 1px #fff; }
 .projects-dialog-visual { position: relative; isolation: isolate; height: 153px; overflow: hidden; background: var(--card-surface); }
 .projects-dialog-visual .projects-card-media { filter: saturate(.85) contrast(1.01); background-size: 300% auto; }
-.projects-dialog-visual.projects-card-fleet .projects-card-media { background-size: cover; background-position: center 58%; }
+.projects-dialog-visual.projects-card-fleet .projects-card-media { background-size: cover; background-position: center 15%; }
 .projects-dialog-visual.projects-card-mining .projects-card-media { background-size: cover; }
 .projects-dialog-visual.projects-card-roads .projects-card-media { background-size: cover; }
 .projects-dialog-visual.projects-card-hydro .projects-card-media { background-size: cover; }
@@ -218,6 +220,7 @@
   .projects-section-heading { flex-direction: column; align-items: stretch; gap: 11px; }
   .projects-search { box-sizing: border-box; width: 100%; }
   .projects-grid { grid-template-columns: 1fr; gap: 9px; }
+  .projects-card.projects-card-fleet .projects-card-media { left: 46%; }
   .projects-card { min-height: 168px; padding: 16px 18px; }
   .projects-card-copy h3 { font-size: 21px; }
   .projects-footer { flex-wrap: wrap; gap: 5px 18px; }
