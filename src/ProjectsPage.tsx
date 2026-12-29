@@ -101,7 +101,7 @@ const services: ProjectService[] = [
   { name: 'V Drive', key: 'v-drive', category: 'SHARED WORKSPACE', description: 'Cloud storage for your work.', url: projectUrl(import.meta.env.VITE_V_DRIVE_URL), tone: 'violet', icon: HardDrive },
   { name: 'PowerTrack', key: 'powertrack', category: 'POWER & ENERGY', description: 'Power and energy projects.', url: projectUrl(import.meta.env.VITE_POWERTRACK_URL), tone: 'power', icon: Zap },
   { name: 'CETP Pali', key: 'cetp-pali', category: 'TREATMENT', description: 'The Pali treatment project.', url: projectUrl(import.meta.env.VITE_CETP_PALI_URL), tone: 'copper', icon: Factory },
-  { name: 'FleetTrack', key: 'fleet-on', category: 'FLEET MANAGEMENT', description: 'Vehicle assets management.', keywords: 'FleetOn', launchStatus: 'in_progress', tone: 'fleet', icon: Truck },
+  { name: 'FleetTrack', key: 'fleet-on', category: 'FLEET MANAGEMENT', description: 'Vehicle assets management.', keywords: 'FleetOn', tone: 'fleet', icon: Truck },
   { name: 'MineTrack', key: 'mines-track', category: 'MINING', description: 'Mining operations and site tracking.', keywords: 'Mines Track MinesTrack', launchStatus: 'in_progress', tone: 'mining', icon: Pickaxe },
   { name: 'RoadTrack', key: 'roadlink', category: 'ROADS', description: 'Roads and highways projects.', keywords: 'RoadLink', url: projectUrl('https://roads.vensar.in'), launchStatus: 'in_progress', tone: 'roads', icon: Route },
   { name: 'HydroTrack', key: 'hydrotrack', category: 'HYDROPOWER', description: 'Hydropower projects.', keywords: 'hydro dam power', launchStatus: 'in_progress', tone: 'hydro', icon: HydropowerIcon },
