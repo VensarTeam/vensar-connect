@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
   server: {
-    port: 5173, strictPort: true,
+    port: 5174, strictPort: true,
     proxy: {
       '/api': {
         target: loadEnv(mode, process.cwd(), '').CONNECT_API_PROXY_TARGET || 'http://127.0.0.1:4000',

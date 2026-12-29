@@ -12,7 +12,7 @@ type Metadata = {
   reporting?: { reportingManagers: Candidate[]; engineers: Candidate[] }
 }
 type Status = Partial<Metadata> & { projectKey: string; accessGranted: boolean; unavailable?: boolean; message?: string }
-const names: Record<string, string> = { irritrack: 'IrriTrack', railgrid: 'RailGrid', 'v-drive': 'Drive', powertrack: 'PowerTrack', 'solar-energy': 'Solar Energy', 'cetp-pali': 'CETP Pali' }
+const names: Record<string, string> = { irritrack: 'IrriTrack', railgrid: 'RailTrack', 'v-drive': 'Drive', powertrack: 'PowerTrack', 'solar-energy': 'Solar Energy', 'cetp-pali': 'CETP Pali' }
 const message = (error: unknown) => error instanceof Error ? error.message : 'The request failed. Refresh account status before retrying.'
 
 export function ProjectAccounts({ people, onChanged }: { people: Person[]; onChanged: () => Promise<void> }) {
@@ -39,9 +39,9 @@ export function ProjectAccounts({ people, onChanged }: { people: Person[]; onCha
   }, [userId, version])
   const person = people.find(p => p.id === userId)
   return <section className="project-accounts">
-    <div className="pa-heading"><div><h2>Project accounts</h2><p>Link one Connect identity to existing application accounts, or create accounts with their own roles and project access.</p></div></div>
-    <label className="pa-field">Connect user<select value={userId} disabled={!!editor} onChange={e => { setUserId(e.target.value); setStatuses([]); setNotice(''); setError('') }}><option value="">Select a user</option>{people.map(p => <option key={p.id} value={p.id}>{p.name} — {p.email}{!p.is_active ? ' (inactive)' : ''}</option>)}</select></label>
-    {person && <p className="pa-identity">{person.email} · {person.contact}<br /><small>Connect ID: {person.id}</small></p>}
+    <div className="pa-heading"><div><h2>Project accounts</h2><p>Link one Track identity to existing application accounts, or create accounts with their own roles and project access.</p></div></div>
+    <label className="pa-field">Track user<select value={userId} disabled={!!editor} onChange={e => { setUserId(e.target.value); setStatuses([]); setNotice(''); setError('') }}><option value="">Select a user</option>{people.map(p => <option key={p.id} value={p.id}>{p.name} — {p.email}{!p.is_active ? ' (inactive)' : ''}</option>)}</select></label>
+    {person && <p className="pa-identity">{person.email} · {person.contact}<br /><small>Track ID: {person.id}</small></p>}
     {error && <p role="alert" className="pa-error">{error}</p>}{notice && <p role="status" className="pa-notice">{notice}</p>}
     {loading ? <p role="status">Loading project accounts…</p> : person && <div className="pa-grid">{statuses.map(s => <article className="pa-card" key={s.projectKey}>
       <h3>{names[s.projectKey]}</h3>
@@ -49,11 +49,11 @@ export function ProjectAccounts({ people, onChanged }: { people: Person[]; onCha
       {s.message && <p>{s.message}</p>}
       {s.account && <div className="pa-account"><strong>{s.account.name}</strong><span>{s.account.email || s.account.mobile}</span><span>Role: {s.account.role}</span><small>Local ID: {s.account.id}</small></div>}
       {!s.unavailable && !s.account && <button type="button" disabled={!person.is_active || !!editor} onClick={() => { setNotice(''); setEditor(s.projectKey) }}>Manage account</button>}
-      {s.account && <p className="pa-help">Use Access to manage the Connect grant. Local permissions remain managed by {names[s.projectKey]}.</p>}
+      {s.account && <p className="pa-help">Use Access to manage the Track grant. Local permissions remain managed by {names[s.projectKey]}.</p>}
     </article>)}</div>}
     {userId && !editor && <button type="button" disabled={loading} onClick={() => setVersion(v => v + 1)}>Refresh account status</button>}
     {editor && person && <AccountEditor key={`${userId}:${editor}`} person={person} projectKey={editor} onClose={() => setEditor(null)} onSaved={async () => {
-      setEditor(null); setNotice('Project account linked. Connect access was updated as selected.'); setVersion(v => v + 1); await onChanged()
+      setEditor(null); setNotice('Project account linked. Track access was updated as selected.'); setVersion(v => v + 1); await onChanged()
     }} />}
   </section>
 }
@@ -143,8 +143,8 @@ function AccountEditor({ person, projectKey, onClose, onSaved }: { person: Perso
             })}</fieldset>}
             {!metadata.projects.length && <p className="pa-help">Additional data and module permissions can be assigned in {names[projectKey]} after creation.</p>}
           </>}
-          {mode === 'link' && selected && <div className="pa-review"><strong>Review account link</strong><p>Connect: {person.name} ({person.email})<br />{names[projectKey]}: {selected.name} ({selected.email || selected.mobile})<br />Local role: {selected.role}</p><p>Confirm these accounts belong to the same person. Existing project records and permissions will be preserved.</p></div>}
-          <label className="pa-check"><input type="checkbox" checked={grantAccess} onChange={e => setGrantAccess(e.target.checked)} /> Enable this application in Connect</label>
+          {mode === 'link' && selected && <div className="pa-review"><strong>Review account link</strong><p>Track: {person.name} ({person.email})<br />{names[projectKey]}: {selected.name} ({selected.email || selected.mobile})<br />Local role: {selected.role}</p><p>Confirm these accounts belong to the same person. Existing project records and permissions will be preserved.</p></div>}
+          <label className="pa-check"><input type="checkbox" checked={grantAccess} onChange={e => setGrantAccess(e.target.checked)} /> Enable this application in Track</label>
           <div className="pa-actions"><button type="button" onClick={onClose}>Cancel</button><button type="submit" disabled={mode === 'link' && !selected}>{busy ? 'Saving…' : mode === 'link' ? 'Confirm account link' : 'Create and link account'}</button></div>
         </fieldset>
       </form>

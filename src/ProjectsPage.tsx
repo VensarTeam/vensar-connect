@@ -7,6 +7,7 @@ import {
   Route,
   ChevronDown,
   Clock3,
+  Droplet,
   Factory,
   HardDrive,
   LogOut,
@@ -23,18 +24,24 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import vensarLogo from './assets/vensar-logo.png'
+import trackLogoLight from './assets/track-logo-light.webp'
 import vensarMark from './assets/vensar-mark.png'
 import irritrackLogo from './assets/irritrack-logo.webp'
-import railgridLogo from './assets/railgrid-logo.png'
+import railTrackLogo from './assets/railtrack-logo.webp'
 import powertrackLogo from './assets/powertrack-logo-railgrid-style.png'
-import fleetOnLogo from './assets/fleeton-logo-transparent.png'
-import minesTrackLogo from './assets/mines-track-logo.png'
-import roadLinkLogo from './assets/roadlink-logo.png'
+import fleetTrackLogo from './assets/fleettrack-logo.webp'
+import mineTrackLogo from './assets/minetrack-logo.webp'
+import roadTrackLogo from './assets/roadtrack-logo.webp'
+import hydroTrackLogo from './assets/hydrotrack-logo.webp'
+import waterTrackLogo from './assets/watertrack-logo.webp'
+import tunnelTrackLogo from './assets/tunneltrack-logo.webp'
 import roadLinkIcon from './assets/roadlink-icon.png'
 import solarEnergyLogo from './assets/solar-energy-logo-transparent.png'
 import vDriveBrandArt from './assets/vdrive-by-vensar-splash11.png'
 import { ConnectionSymbol } from './ConnectionSymbol'
+import { projectDisplayName } from './project-names'
 import { Tagline } from './Tagline'
+import { HydropowerIcon, TunnelIcon } from './project-icons'
 import { availableProjects, type AvailableProject } from './auth'
 import { subscribeToProjectReturn } from './project-navigation'
 import './ProjectsPage.css'
@@ -89,38 +96,39 @@ function projectEntryUrl(service: ProjectService): string | undefined {
 
 const services: ProjectService[] = [
   { name: 'IrriTrack', key: 'irritrack', category: 'WATER & IRRIGATION', description: 'Water and irrigation projects.', url: projectUrl(import.meta.env.VITE_IRRITRACK_URL), tone: 'water', icon: Waves },
-  { name: 'RailGrid', key: 'railgrid', category: 'RAILWAYS', description: 'Rail and metro workspaces.', keywords: 'Vande Bharat train railway', url: projectUrl(import.meta.env.VITE_RAILGRID_URL), tone: 'rail', icon: TrainFront },
+  { name: 'RailTrack', key: 'railgrid', category: 'RAILWAYS', description: 'Rail and metro workspaces.', keywords: 'RailGrid Vande Bharat train railway', url: projectUrl(import.meta.env.VITE_RAILGRID_URL), tone: 'rail', icon: TrainFront },
   { name: 'Solar Energy', key: 'solar-energy', category: 'RENEWABLE ENERGY', description: 'Solar energy projects.', url: projectUrl(import.meta.env.VITE_SOLAR_ENERGY_URL || 'https://solar-energy.vensar.in'), tone: 'solar', icon: Sun },
   { name: 'V Drive', key: 'v-drive', category: 'SHARED WORKSPACE', description: 'Cloud storage for your work.', url: projectUrl(import.meta.env.VITE_V_DRIVE_URL), tone: 'violet', icon: HardDrive },
   { name: 'PowerTrack', key: 'powertrack', category: 'POWER & ENERGY', description: 'Power and energy projects.', url: projectUrl(import.meta.env.VITE_POWERTRACK_URL), tone: 'power', icon: Zap },
   { name: 'CETP Pali', key: 'cetp-pali', category: 'TREATMENT', description: 'The Pali treatment project.', url: projectUrl(import.meta.env.VITE_CETP_PALI_URL), tone: 'copper', icon: Factory },
-  { name: 'FleetOn', key: 'fleet-on', category: 'FLEET MANAGEMENT', description: 'Vehicle assets management.', launchStatus: 'in_progress', tone: 'fleet', icon: Truck },
-  { name: 'Mines Track', key: 'mines-track', category: 'MINING', description: 'Mining operations and site tracking.', keywords: 'MinesTrack', launchStatus: 'in_progress', tone: 'mining', icon: Pickaxe },
-  { name: 'RoadLink', key: 'roadlink', category: 'ROADS', description: 'Roads and highways projects.', url: projectUrl('https://roads.vensar.in'), launchStatus: 'in_progress', tone: 'roads', icon: Route },
+  { name: 'FleetTrack', key: 'fleet-on', category: 'FLEET MANAGEMENT', description: 'Vehicle assets management.', keywords: 'FleetOn', launchStatus: 'in_progress', tone: 'fleet', icon: Truck },
+  { name: 'MineTrack', key: 'mines-track', category: 'MINING', description: 'Mining operations and site tracking.', keywords: 'Mines Track MinesTrack', launchStatus: 'in_progress', tone: 'mining', icon: Pickaxe },
+  { name: 'RoadTrack', key: 'roadlink', category: 'ROADS', description: 'Roads and highways projects.', keywords: 'RoadLink', url: projectUrl('https://roads.vensar.in'), launchStatus: 'in_progress', tone: 'roads', icon: Route },
+  { name: 'HydroTrack', key: 'hydrotrack', category: 'HYDROPOWER', description: 'Hydropower projects.', keywords: 'hydro dam power', launchStatus: 'in_progress', tone: 'hydro', icon: HydropowerIcon },
+  { name: 'WaterTrack', key: 'watertrack', category: 'WATER SUPPLY', description: 'Water supply projects.', keywords: 'pipeline treatment', launchStatus: 'in_progress', tone: 'supply', icon: Droplet },
+  { name: 'TunnelTrack', key: 'tunneltrack', category: 'TUNNELS', description: 'Tunnel construction projects.', keywords: 'tunnelling underground', launchStatus: 'in_progress', tone: 'tunnel', icon: TunnelIcon },
 ]
+
+// Wordmarks cropped to their artwork, so they share one size rule.
+const trackLogos: Record<string, string> = {
+  railgrid: railTrackLogo, 'fleet-on': fleetTrackLogo, 'mines-track': mineTrackLogo, roadlink: roadTrackLogo,
+  hydrotrack: hydroTrackLogo, watertrack: waterTrackLogo, tunneltrack: tunnelTrackLogo,
+}
 
 const upcomingServices = services.filter((service) => service.launchStatus === 'in_progress')
 
 type ActiveDialog = { type: 'signOut' } | { type: 'project'; service: ProjectService }
 
 function ProjectWordmark({ service }: { service: ProjectService }) {
+  const trackLogo = trackLogos[service.key]
+  if (trackLogo) {
+    return <span className="projects-wordmark projects-wordmark-track"><img src={trackLogo} alt={service.name} /></span>
+  }
   if (service.key === 'irritrack') {
     return <span className="projects-wordmark projects-wordmark-irritrack"><img src={irritrackLogo} alt="IrriTrack" /></span>
   }
-  if (service.key === 'railgrid') {
-    return <span className="projects-wordmark projects-wordmark-railgrid"><img src={railgridLogo} alt="RailGrid" /></span>
-  }
   if (service.key === 'powertrack') {
     return <span className="projects-wordmark projects-wordmark-powertrack"><img src={powertrackLogo} alt="PowerTrack" /></span>
-  }
-  if (service.key === 'fleet-on') {
-    return <span className="projects-wordmark projects-wordmark-fleet"><img src={fleetOnLogo} alt="FleetOn" /></span>
-  }
-  if (service.key === 'mines-track') {
-    return <span className="projects-wordmark projects-wordmark-mining"><img src={minesTrackLogo} alt="Mines Track" /></span>
-  }
-  if (service.key === 'roadlink') {
-    return <span className="projects-wordmark projects-wordmark-roads"><img src={roadLinkLogo} alt="RoadLink" /></span>
   }
   if (service.key === 'v-drive') {
     return <span className="projects-wordmark projects-wordmark-vdrive" aria-label="V Drive"><span className="projects-wordmark-vdrive-icon" aria-hidden="true"><img src={vDriveBrandArt} alt="" /></span><span aria-hidden="true">DRIVE</span></span>
@@ -181,7 +189,7 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
         key: project.project_key, tone: 'custom', icon: BriefcaseBusiness,
         keywords: '', name: project.project_name, category: 'WORKSPACE', description: 'Project workspace.',
       }),
-      name: project.project_name,
+      name: projectDisplayName(project),
       launchStatus: inProgress ? 'in_progress' as const : project.launch_status,
       category: project.category?.toUpperCase() || existing?.category || 'WORKSPACE',
       description: (project.project_key === 'v-drive' && project.description === 'A connected place for your work.') ||
@@ -332,7 +340,7 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
                   exit={reduceMotion ? undefined : { opacity: 0, y: -8, scale: .97 }}
                   transition={{ duration: reduceMotion ? 0 : .18 }}
                 >
-                  <div className="projects-menu-person"><span className="projects-menu-avatar" aria-hidden="true">{avatarInitial}</span><span><strong>{fullName || 'Vensar team member'}</strong><small>Vensar Connect account</small></span></div>
+                  <div className="projects-menu-person"><span className="projects-menu-avatar" aria-hidden="true">{avatarInitial}</span><span><strong>{fullName || 'Vensar team member'}</strong><small>Vensar Track account</small></span></div>
                   <div className="projects-menu-rule" />
                   {(userRole === 'admin' || userRole === 'developer') && <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onOpenControlPanel() }}><Settings2 size={17} strokeWidth={1.8} aria-hidden="true" />Control panel</button>}
                   <button ref={signOutRef} type="button" role="menuitem" onClick={() => { returnFocusRef.current = triggerRef.current; setMenuOpen(false); setActiveDialog({ type: 'signOut' }) }}><LogOut size={17} strokeWidth={1.8} aria-hidden="true" />Sign out</button>
@@ -380,9 +388,9 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
           </div>
           <div className="projects-hero-content">
             <Tagline id="projects-heading" />
-            <div className="projects-hero-brand" aria-label="Vensar Connect">
+            <div className="projects-hero-brand" aria-label="Vensar Track">
               <img src={vensarLogo} alt="Vensar" />
-              <span className="projects-brand-product"><ConnectionSymbol /><strong>CONNECT</strong></span>
+              <span className="projects-brand-product"><ConnectionSymbol /><img className="track-wordmark" src={trackLogoLight} alt="Track" /></span>
             </div>
           </div>
         </motion.section>
@@ -433,7 +441,7 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
                     <h3><ProjectWordmark service={service} /></h3>
                     <p>{service.description}</p>
                   </div>
-                  <span className="projects-card-index">0{index + 1}</span>
+                  <span className="projects-card-index">{String(index + 1).padStart(2, '0')}</span>
                   <span className={`projects-card-open${service.launchStatus === 'in_progress' ? ' projects-card-open-progress' : ''}`} aria-hidden="true">{service.launchStatus === 'in_progress' ? <>In progress <Clock3 size={14} strokeWidth={1.9} /></> : <>Explore <ArrowUpRight size={14} strokeWidth={1.9} /></>}</span>
                   {launchUrl ? (
                     <a
@@ -517,7 +525,7 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
                           ? 'Single sign-on setup is incomplete for this workspace.'
                           : activeDialog.service.launchStatus === 'url_not_configured'
                             ? 'The website address has not been configured for this workspace.'
-                            : 'This workspace is not connected to Vensar Connect yet.'
+                            : 'This workspace is not connected to Vensar Track yet.'
                       }</p>}
                       {dialogError && <p className="projects-dialog-note" role="alert">{dialogError}</p>}
                       <div className="projects-dialog-actions">
@@ -534,9 +542,9 @@ export function ProjectsPage({ userName, userRole, onOpenControlPanel, onSignOut
                   <div className="projects-dialog-body">
                     <button ref={dialogCloseRef} className="projects-dialog-close" type="button" aria-label="Close sign out confirmation" onClick={closeDialog}><X size={18} strokeWidth={1.8} /></button>
                     <span className="projects-dialog-signout-icon"><LogOut size={23} strokeWidth={1.75} aria-hidden="true" /></span>
-                    <span className="projects-dialog-category">VENSAR CONNECT</span>
+                    <span className="projects-dialog-category">VENSAR TRACK</span>
                     <h2 id="projects-dialog-title">Sign out?</h2>
-                    <p id="projects-dialog-description">You’ll return to the Vensar Connect sign in page.</p>
+                    <p id="projects-dialog-description">You’ll return to the Vensar Track sign in page.</p>
                     {dialogError && <p className="projects-dialog-note" role="alert">{dialogError}</p>}
                     <div className="projects-dialog-actions">
                       <button className="projects-dialog-secondary" type="button" onClick={closeDialog}>Stay signed in</button>

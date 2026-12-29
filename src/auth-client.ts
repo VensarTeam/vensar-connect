@@ -86,7 +86,7 @@ export function createAuthClient(baseUrl = '/api', transport: typeof fetch = (..
       const data = await request<Record<string, unknown>>('/auth/verify', { challengeId, code })
       if (data.authenticated !== true) throw new AuthApiError('The code could not be verified. Please try again.', 502)
       const user = await currentUser()
-      if (!user) throw new AuthApiError('Your browser could not keep the sign-in session. Allow cookies for Vensar Connect and try again.', 401, { restartRequired: true })
+      if (!user) throw new AuthApiError('Your browser could not keep the sign-in session. Allow cookies for Vensar Track and try again.', 401, { restartRequired: true })
       return user
     },
     async signOut(): Promise<void> {

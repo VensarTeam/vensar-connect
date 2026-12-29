@@ -160,6 +160,8 @@
   line-height: 1;
 }
 
+.login-standalone-logo .track-wordmark { width: clamp(76px, 6.6vw, 98px); filter: none; }
+
 .login-header-connect .connection-symbol {
   width: 25px;
   height: 22px;
@@ -247,6 +249,7 @@
   letter-spacing: .19em;
 }
 
+.login-default-connect-wordmark .track-wordmark { display: block; width: 84px; height: auto; }
 .login-default-connect-wordmark .connection-links path { stroke: #f8dc89; }
 .login-default-connect-wordmark .connection-flows path { stroke: #ffdc69; }
 .login-default-connect-wordmark .connection-sources circle,
@@ -685,7 +688,8 @@
   .login-page--default .login-shell { border-radius: 19px; }
   .login-page--default .brand-panel { min-height: 215px; }
   .login-page--default .brand-content { flex-direction: column; align-items: stretch; gap: 10px; padding: 18px 20px; }
-  .login-default-connect-wordmark { font-size: 13px; }
+  .login-standalone-logo .track-wordmark { width: 72px; }
+  .login-default-connect-wordmark .track-wordmark { width: 70px; }
   .login-default-connect-wordmark .connection-symbol { width: 29px; height: 26px; }
   .login-page--default .brand-message { display: block; }
   .login-page--default .brand-message h1 { font-size: 26px; }

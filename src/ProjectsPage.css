@@ -40,7 +40,7 @@
 .projects-hero-brand img { display: block; width: 152px; height: auto; }
 .projects-brand-product { display: inline-flex; align-items: center; gap: 7px; padding-left: 12px; border-left: 1px solid #8199ac91; }
 .projects-brand-product .connection-symbol { width: 28px; height: 27px; }
-.projects-hero-brand strong { color: #34506b; font-size: 15px; font-weight: 800; line-height: 1; letter-spacing: .14em; }
+.projects-hero-brand .track-wordmark { width: 88px; }
 .projects-hero h1 { grid-column: 1; grid-row: 1; max-width: 390px; margin: 0; color: #253b50; font-size: clamp(23px, 2vw, 29px); font-weight: 680; line-height: 1.15; letter-spacing: -.04em; text-align: left; }
 .projects-hero h1 em { color: #9d681f; font-style: normal; }
 .projects-hero-network { position: absolute; top: 50%; right: clamp(24px, 5vw, 84px); z-index: 0; width: 116px; height: 116px; transform: translateY(-50%); filter: drop-shadow(0 7px 12px #21435c1d); pointer-events: none; }
@@ -84,6 +84,14 @@
 .projects-card-fleet .projects-card-media { background-image: url('./assets/login-mining-fleet.webp'); background-size: cover; background-position: center 58%; }
 .projects-card-mining .projects-card-media { background-image: url('./assets/mines-track-quarry.jpg'); background-size: cover; background-position: right center; }
 .projects-card-roads .projects-card-media { background-image: url('./assets/roadlink-construction.png'); background-size: cover; background-position: center 53%; }
+.projects-card-hydro .projects-card-media { background-image: url('./assets/hydrotrack-dam.webp'); background-size: cover; background-position: center; }
+/* These photos have their subject near the middle or left, so start them beside the wordmark. */
+.projects-card.projects-card-hydro .projects-card-media { left: 40%; background-position: 17% 50%; }
+.projects-card.projects-card-supply .projects-card-media { left: 40%; background-position: 80% 50%; }
+.projects-card.projects-card-tunnel .projects-card-media { left: 40%; background-position: 50% 12%; }
+.projects-card.projects-card-hydro::after, .projects-card.projects-card-supply::after, .projects-card.projects-card-tunnel::after { background: linear-gradient(90deg, var(--card-surface) 0%, var(--card-surface) 40%, var(--card-mid) 53%, #ffffff00 70%); }
+.projects-card-supply .projects-card-media { background-image: url('./assets/watertrack-supply.webp'); background-size: cover; background-position: center; }
+.projects-card-tunnel .projects-card-media { background-image: url('./assets/tunneltrack-portal.webp'); background-size: cover; background-position: center 45%; }
 .projects-card-custom { --service-accent: #55768a; --card-surface: #e9f0f2; --card-mid: #e9f0f2d9; }
 .projects-card-custom .projects-card-media { background-image: linear-gradient(130deg, #b3d0dc, #517890); background-size: cover; }
 .projects-wordmark-external { max-width: 190px; }
@@ -98,6 +106,9 @@
 .projects-card-fleet { --service-accent: #a84c26; --card-surface: #e8edf0; --card-mid: #e8edf0d9; }
 .projects-card-mining { --service-accent: #425e47; --card-surface: #e8ede6; --card-mid: #e8ede6d9; }
 .projects-card-roads { --service-accent: #235d48; --card-surface: #e6eee8; --card-mid: #e6eee8d9; }
+.projects-card-hydro { --service-accent: #2f6685; --card-surface: #e4edf1; --card-mid: #e4edf1d9; }
+.projects-card-supply { --service-accent: #34707a; --card-surface: #e4eeee; --card-mid: #e4eeeed9; }
+.projects-card-tunnel { --service-accent: #575a80; --card-surface: #eaeaf0; --card-mid: #eaeaf0d9; }
 .projects-card-icon { position: absolute; top: 16px; left: 18px; z-index: 2; display: grid; place-items: center; width: 39px; height: 39px; border: 1px solid #ffffffab; border-radius: 12px; background: color-mix(in srgb, var(--card-surface) 58%, white); color: var(--service-accent); box-shadow: 0 5px 15px #10223612, inset 0 1px #fff; backdrop-filter: blur(12px); transition: transform .24s ease; }
 .projects-card-icon img { display: block; width: 25px; height: 25px; object-fit: contain; }
 .projects-card:hover .projects-card-icon { transform: scale(1.06) rotate(-3deg); }
@@ -108,19 +119,13 @@
 .projects-wordmark img { display: block; max-width: none; height: auto; }
 .projects-wordmark-irritrack { align-items: flex-start; width: 160px; height: 34px; overflow: hidden; }
 .projects-wordmark-irritrack img { width: 160px; transform: translate(-8px, -13px); }
-.projects-wordmark-railgrid { align-items: flex-start; width: 166px; height: 24px; overflow: hidden; }
-.projects-wordmark-railgrid img { width: 166px; transform: translate(-8px, -7px); }
 .projects-wordmark-powertrack { align-items: flex-start; width: 196px; height: 30px; overflow: hidden; }
 .projects-wordmark-powertrack img { width: 200px; transform: translate(-4px, -16px); }
-.projects-wordmark-fleet { position: relative; display: block; width: 165px; height: 27px; overflow: hidden; }
-.projects-wordmark-fleet img { position: absolute; top: -33px; left: -10px; width: 190px; max-width: none; }
-.projects-wordmark-mining { width: 208px; }
-.projects-wordmark-mining img { width: 100%; transform: translate(-1.6%, 6.5%); }
-.projects-wordmark-roads { position: relative; display: block; width: 190px; height: 34px; overflow: hidden; }
-.projects-wordmark-roads img { position: absolute; top: 50%; left: 0; width: 100%; transform: translateY(-50%); }
 .projects-wordmark-vdrive { gap: 5px; width: auto; height: 32px; color: #0b2a62; font-family: Georgia, 'Times New Roman', serif; font-size: 29px; font-weight: 700; letter-spacing: -.045em; line-height: 1; white-space: nowrap; }
 .projects-wordmark-vdrive-icon { position: relative; flex: none; display: block; width: 44px; height: 28px; overflow: hidden; }
 .projects-wordmark-vdrive-icon img { position: absolute; top: -23px; left: -13px; width: 145px; max-width: none; }
+.projects-wordmark-track { width: min(190px, 100%); }
+.projects-wordmark-track img { width: 100%; }
 .projects-wordmark-text { gap: 0; color: #263b4d; font-size: 22px; font-weight: 780; letter-spacing: -.065em; line-height: 1; white-space: nowrap; }
 .projects-wordmark-text > span { color: var(--service-accent); }
 .projects-card-copper .projects-wordmark-text { color: #20286b; font-family: Georgia, 'Times New Roman', serif; font-size: 25px; font-weight: 700; letter-spacing: -.055em; }
@@ -149,19 +154,17 @@
 .projects-dialog-visual.projects-card-fleet .projects-card-media { background-size: cover; background-position: center 58%; }
 .projects-dialog-visual.projects-card-mining .projects-card-media { background-size: cover; }
 .projects-dialog-visual.projects-card-roads .projects-card-media { background-size: cover; }
+.projects-dialog-visual.projects-card-hydro .projects-card-media { background-size: cover; }
+.projects-dialog-visual.projects-card-supply .projects-card-media { background-size: cover; }
+.projects-dialog-visual.projects-card-tunnel .projects-card-media { background-size: cover; }
 .projects-dialog-visual-wash { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--card-surface) 0%, var(--card-mid) 39%, #ffffff20 100%); }
 .projects-dialog-visual-kicker { position: absolute; top: 22px; left: 24px; z-index: 2; color: #5b7283; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
 .projects-dialog-visual-wordmark { position: absolute; bottom: 18px; left: 24px; z-index: 2; display: inline-flex; align-items: center; min-height: 43px; max-width: calc(100% - 48px); padding: 5px 12px; border: 1px solid #ffffffc9; border-radius: 11px; background: #ffffffe3; box-shadow: 0 7px 20px #17344b1b; backdrop-filter: blur(12px); }
 .projects-dialog-visual-wordmark .projects-wordmark-irritrack { width: 190px; height: 39px; }
 .projects-dialog-visual-wordmark .projects-wordmark-irritrack img { width: 190px; transform: translate(-10px, -15px); }
-.projects-dialog-visual-wordmark .projects-wordmark-railgrid { width: 195px; height: 29px; }
-.projects-dialog-visual-wordmark .projects-wordmark-railgrid img { width: 195px; transform: translate(-9px, -8px); }
 .projects-dialog-visual-wordmark .projects-wordmark-powertrack { width: 225px; height: 33px; }
 .projects-dialog-visual-wordmark .projects-wordmark-powertrack img { width: 230px; transform: translate(-5px, -18px); }
-.projects-dialog-visual-wordmark .projects-wordmark-fleet { width: 195px; height: 32px; }
-.projects-dialog-visual-wordmark .projects-wordmark-fleet img { top: -40px; left: -12px; width: 225px; }
-.projects-dialog-visual-wordmark .projects-wordmark-mining { width: 240px; height: 34px; }
-.projects-dialog-visual-wordmark .projects-wordmark-roads { width: 230px; height: 34px; }
+.projects-dialog-visual-wordmark .projects-wordmark-track { width: 230px; }
 .projects-dialog-visual-wordmark .projects-wordmark-vdrive { height: 36px; font-size: 33px; }
 .projects-dialog-visual-wordmark .projects-wordmark-vdrive-icon { width: 50px; height: 32px; }
 .projects-dialog-visual-wordmark .projects-wordmark-vdrive-icon img { top: -26px; left: -15px; width: 164px; }
@@ -194,9 +197,9 @@
   .projects-hero h1 { max-width: 240px; font-size: 23px; }
   .projects-hero-brand { gap: 10px; padding: 8px 11px; }
   .projects-hero-brand img { width: 118px; }
+  .projects-hero-brand .track-wordmark { width: 70px; }
   .projects-brand-product { gap: 5px; padding-left: 9px; }
   .projects-brand-product .connection-symbol { width: 23px; height: 23px; }
-  .projects-hero-brand strong { font-size: 12px; }
   .projects-hero-network { right: 19px; width: 102px; height: 102px; }
   .projects-network-core { width: 45px; height: 45px; border-radius: 13px; }
   .projects-network-core img { width: 34px; height: 34px; }
@@ -209,7 +212,7 @@
   .projects-hero h1 { order: 2; align-self: stretch; max-width: none; font-size: clamp(23px, 6.3vw, 29px); text-align: left; }
   .projects-hero-brand { order: 1; gap: 10px; padding: 7px 12px; }
   .projects-hero-brand img { width: 120px; }
-  .projects-hero-brand strong { font-size: 12px; }
+  .projects-hero-brand .track-wordmark { width: 70px; }
   .projects-hero-network { display: none; }
   .projects-services { padding-top: 19px; }
   .projects-section-heading { flex-direction: column; align-items: stretch; gap: 11px; }

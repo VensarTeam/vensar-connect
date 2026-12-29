@@ -2,6 +2,8 @@ import { normalizeIndianMobile } from '../auth-client'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, LockKeyhole, Network, Route, ShieldCheck, Smartphone, TrainFront, Factory, Waves, Zap } from 'lucide-react'
 import vensarLogo from '../assets/vensar-logo.png'
+import trackLogoDark from '../assets/track-logo-dark.webp'
+import trackLogoLight from '../assets/track-logo-light.webp'
 import vensarOffice from '../assets/vensar-office.webp'
 import { ConnectionSymbol } from '../ConnectionSymbol'
 import { Tagline } from '../Tagline'
@@ -42,13 +44,13 @@ export function LoginScreen({
         <span className="login-default-header-rail login-default-header-rail--left" aria-hidden="true"><span /></span>
         <span className="login-logo-frame">
           <img src={vensarLogo} alt="Vensar" />
-          <span className="login-header-connect"><ConnectionSymbol />CONNECT</span>
+          <span className="login-header-connect"><ConnectionSymbol /><img className="track-wordmark" src={trackLogoLight} alt="Track" /></span>
         </span>
         <span className="login-default-header-rail login-default-header-rail--right" aria-hidden="true"><span /></span>
       </header>
       <div className="login-default-layout">
       <div className="login-shell">
-        <section className="brand-panel" aria-label="Vensar Connect">
+        <section className="brand-panel" aria-label="Vensar Track">
           <div className="login-backdrop" aria-hidden="true">
             <div className="login-backdrop-slide" style={{ backgroundImage: `url(${vensarOffice})` }} />
             <span className="login-backdrop-wash" />
@@ -57,7 +59,7 @@ export function LoginScreen({
             <div className="login-default-brand-top">
               <span className="login-default-connect-wordmark">
                 <ConnectionSymbol />
-                <span>CONNECT</span>
+                <img className="track-wordmark" src={trackLogoDark} alt="Track" />
               </span>
             </div>
 
@@ -72,14 +74,14 @@ export function LoginScreen({
               <p className="brand-description">A clear path to the people, projects and decisions moving Vensar forward.</p>
             </motion.div>
 
-            <div className="project-chain" aria-label="Vensar project areas connecting through Vensar Connect">
+            <div className="project-chain" aria-label="Vensar project areas connecting through Vensar Track">
               <span className="chain-track" aria-hidden="true"><span className="chain-signal" /></span>
               <div className="chain-item"><span className="chain-node"><Route size={16} strokeWidth={1.7} aria-hidden="true" /></span><span>Roads &<br />Highways</span></div>
               <div className="chain-item"><span className="chain-node"><TrainFront size={16} strokeWidth={1.7} aria-hidden="true" /></span><span>Rail &<br />Metro</span></div>
               <div className="chain-item"><span className="chain-node"><Factory size={16} strokeWidth={1.7} aria-hidden="true" /></span><span>Industrial<br />Buildings</span></div>
               <div className="chain-item"><span className="chain-node"><Waves size={16} strokeWidth={1.7} aria-hidden="true" /></span><span>Irrigation<br />& Water</span></div>
               <div className="chain-item"><span className="chain-node"><Zap size={16} strokeWidth={1.7} aria-hidden="true" /></span><span>Mining &<br />Power</span></div>
-              <div className="chain-item chain-item-hub"><span className="chain-node"><Network size={17} strokeWidth={1.8} aria-hidden="true" /></span><span>Vensar<br />Connect</span></div>
+              <div className="chain-item chain-item-hub"><span className="chain-node"><Network size={17} strokeWidth={1.8} aria-hidden="true" /></span><span>Vensar<br />Track</span></div>
             </div>
           </div>
         </section>

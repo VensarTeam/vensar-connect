@@ -159,7 +159,7 @@ function App() {
   }, [step, reduceMotion])
 
   useEffect(() => {
-    document.title = step === 'control' ? 'Control panel | Vensar Connect' : step === 'dashboard' ? (launchProjectKey ? 'Open project | Vensar Connect' : 'Projects & Services | Vensar Connect') : 'Sign in | Vensar Connect'
+    document.title = step === 'control' ? 'Control panel | Vensar Track' : step === 'dashboard' ? (launchProjectKey ? 'Open project | Vensar Track' : 'Projects & Services | Vensar Track') : 'Sign in | Vensar Track'
   }, [step, launchProjectKey])
 
   useEffect(() => {
@@ -284,7 +284,7 @@ function App() {
   if (sessionCheck !== 'ready') return (
     <main className="login-session-check" aria-busy={sessionCheck === 'checking'}>
       <div className="login-session-status" role="status">
-        <h1>Vensar Connect</h1>
+        <h1>Vensar Track</h1>
         <p>{sessionCheck === 'checking' ? 'Checking your sign-in session…' : 'The sign-in service could not be reached. Check your connection and try again.'}</p>
         {sessionCheck === 'unavailable' && <button className="primary-button" type="button" onClick={() => { void retrySession() }}>Try again</button>}
       </div>
